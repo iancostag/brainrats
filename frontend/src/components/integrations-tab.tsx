@@ -68,6 +68,7 @@ export function IntegrationsTab({
 
   const [githubOAuthEnabled, setGithubOAuthEnabled] = useState(false);
   const [repos, setRepos] = useState<GitHubRepoItem[]>([]);
+  const [reposDirty, setReposDirty] = useState(false);
   const [loadingRepos, setLoadingRepos] = useState(false);
   const [savingRepos, setSavingRepos] = useState(false);
   const [repoMessage, setRepoMessage] = useState<string | null>(null);
@@ -92,6 +93,22 @@ export function IntegrationsTab({
   }, [lcIntegration?.external_username]);
 
   useEffect(() => {
+    const preferred =
+      ghIntegration?.target_challenge_id ??
+      lcIntegration?.target_challenge_id ??
+      memberChallenges[0]?.id ??
+      "";
+    if (!targetChallengeId && preferred) {
+      setTargetChallengeId(preferred);
+    }
+  }, [
+    ghIntegration?.target_challenge_id,
+    lcIntegration?.target_challenge_id,
+    memberChallenges,
+    targetChallengeId,
+  ]);
+
+  useEffect(() => {
     fetchAuthProviders()
       .then((p) => setGithubOAuthEnabled(p.github_oauth_enabled))
       .catch(() => {});
@@ -104,6 +121,7 @@ export function IntegrationsTab({
     try {
       const list = await fetchGithubRepos();
       setRepos(list);
+      setReposDirty(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao carregar repositórios.");
     } finally {
@@ -125,6 +143,7 @@ export function IntegrationsTab({
           default_branch: r.default_branch,
         })),
       });
+      setReposDirty(false);
       setRepoMessage(`${selected.length} repositório(s) monitorado(s) salvo(s)!`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao salvar repositórios.");
@@ -201,6 +220,9 @@ export function IntegrationsTab({
     try {
       if (!simulate) {
         await persistSettings();
+        if (user.has_github_oauth && reposDirty && repos.length > 0) {
+          await handleSaveRepos();
+        }
       }
       const result = await syncIntegrations({
         simulate,
@@ -209,7 +231,11 @@ export function IntegrationsTab({
       setSyncResult(result);
       await onSynced();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha na sincronização.");
+      setError(
+        err instanceof Error
+          ? `${err.message} Confira se os usernames estão corretos, se o perfil é público ou se há commits/submissões hoje no fuso do desafio.`
+          : "Falha na sincronização.",
+      );
     } finally {
       setSyncMode(null);
     }
@@ -228,7 +254,7 @@ export function IntegrationsTab({
         description="Conecte GitHub e LeetCode para publicar check-ins automaticamente."
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <form
           onSubmit={handleSave}
           aria-labelledby="accounts-title"
@@ -241,7 +267,7 @@ export function IntegrationsTab({
           <label className="field-label">
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink-label">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-shell text-white">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-well text-ink-strong">
                   <Github className="h-4 w-4" aria-hidden="true" />
                 </span>
                 GitHub (eventos públicos)
@@ -260,7 +286,7 @@ export function IntegrationsTab({
           <label className="field-label">
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink-label">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-well text-ink-strong">
                   <Code2 className="h-4 w-4" aria-hidden="true" />
                 </span>
                 LeetCode (Accepted)
@@ -315,9 +341,9 @@ export function IntegrationsTab({
         <div className="flex flex-col gap-6">
           <section
             aria-labelledby="sync-title"
-            className="card relative flex flex-col gap-4 overflow-hidden p-5"
+            className="card flex flex-col gap-4 p-5"
           >
-            <div className="relative flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
               <h2 id="sync-title" className="section-title">
                 <RefreshCw className="h-5 w-5 text-accent-text" aria-hidden="true" />
                 Sincronização automática
@@ -326,16 +352,16 @@ export function IntegrationsTab({
                 Última: {formatDateTimeBr(lastSynced ?? null)}
               </span>
             </div>
-            <p className="relative text-sm leading-relaxed text-ink-2">
+            <p className="text-sm leading-relaxed text-ink-2">
               Importa apenas commits e submissões{" "}
-              <code className="rounded bg-well px-1 py-0.5 font-mono text-xs text-ink-strong ring-1 ring-lane-soft">
+              <code className="well px-1 py-0.5 font-mono text-xs text-ink-strong">
                 Accepted
               </code>{" "}
               feitos <strong className="text-ink-strong">hoje</strong> no fuso do desafio, com
               deduplicação por evento. Depois você pode editar título e notas direto no feed.
             </p>
 
-            <div className="relative flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 disabled={syncing}
@@ -366,13 +392,19 @@ export function IntegrationsTab({
               <div
                 role="status"
                 aria-live="polite"
-                className="animate-rise-in relative flex flex-col gap-3 rounded-xl bg-well p-4 text-xs text-ink-2 ring-1 ring-lane-soft"
+                className="well animate-rise-in flex flex-col gap-3 p-4 text-xs text-ink-2"
               >
                 <p className="flex items-center gap-2 text-sm font-bold text-ink-strong">
                   <CheckCircle2 className="h-4 w-4 text-success-text" aria-hidden="true" />
                   {syncResult.created_count} check-in(s) publicado(s) ·{" "}
                   {syncResult.skipped_duplicates} duplicado(s) ignorado(s)
                 </p>
+                {syncResult.created_count === 0 && syncResult.skipped_duplicates === 0 && (
+                  <p>
+                    Dica: são importados apenas commits e submissões feitos hoje no fuso horário do
+                    desafio alvo.
+                  </p>
+                )}
                 {syncResult.details.length > 0 && (
                   <ul className="list-disc space-y-1 pl-4">
                     {syncResult.details.map((line, i) => (
@@ -423,18 +455,18 @@ export function IntegrationsTab({
                       type="button"
                       disabled={disconnecting === "github"}
                       onClick={() => void handleDisconnect("github")}
-                      className="btn btn-sm btn-secondary text-red-800 hover:border-red-600/40"
+                      className="btn btn-sm btn-danger-outline"
                     >
                       {disconnecting === "github" ? "Desconectando..." : "Desconectar OAuth"}
                     </button>
                   </div>
 
                   {repos.length > 0 && (
-                    <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl bg-well p-2 ring-1 ring-lane-soft">
+                    <div className="well max-h-56 space-y-1 overflow-y-auto p-2">
                       {repos.map((repo, idx) => (
                         <label
                           key={repo.github_repo_id}
-                          className="flex min-h-9 items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs hover:bg-card"
+                          className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs hover:bg-card sm:min-h-9"
                         >
                           <span className="flex min-w-0 items-center gap-2 font-mono text-ink-strong">
                             <input
@@ -444,6 +476,7 @@ export function IntegrationsTab({
                                 const next = [...repos];
                                 next[idx] = { ...repo, is_monitored: e.target.checked };
                                 setRepos(next);
+                                setReposDirty(true);
                               }}
                               className="h-4 w-4 shrink-0 accent-accent"
                             />
@@ -509,13 +542,13 @@ export function IntegrationsTab({
 function IntegrationStatus({ integration }: { integration: Integration | undefined }) {
   if (!integration) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium text-ink-2 ring-1 ring-lane-soft">
+      <span className="well inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-ink-2">
         <CircleDashed className="h-3 w-3" aria-hidden="true" /> Não conectado
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-900 ring-1 ring-emerald-700/20">
+    <span className="pill-success inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium">
       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
       Conectado · {formatDateTimeBr(integration.last_synced_at)}
     </span>

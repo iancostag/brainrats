@@ -4,6 +4,7 @@ import { RefreshCw, ShieldAlert, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { CheckinCard } from "@/components/checkin-card";
+import { ModalDialog } from "@/components/modal-dialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui";
 import { fetchChallengeReports, type CheckIn, type ScoringMode } from "@/lib/api";
 
@@ -45,9 +46,12 @@ export function ModerationPanel({
   }, [load]);
 
   return (
-    <section
-      aria-labelledby="moderation-panel-title"
-      className="card animate-reveal overflow-hidden"
+    <ModalDialog
+      open
+      onClose={onClose}
+      labelledBy="moderation-panel-title"
+      maxWidthClass="sm:max-w-3xl"
+      panelClassName="card flex w-full flex-col"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lane-soft px-4 py-3.5 sm:px-5">
         <h2 id="moderation-panel-title" className="section-title">
@@ -55,7 +59,7 @@ export function ModerationPanel({
           Fila de moderação ({items.length})
         </h2>
         <div className="flex items-center gap-2">
-          <div className="segmented grid-cols-2 bg-well ring-1 ring-lane-soft">
+          <div role="group" aria-label="Filtrar denúncias" className="segmented grid-cols-2 bg-well">
             {(
               [
                 { id: "pending", label: "Pendentes" },
@@ -69,8 +73,8 @@ export function ModerationPanel({
                 onClick={() => setStatusFilter(opt.id)}
                 className={`segmented-item ${
                   statusFilter === opt.id
-                    ? "bg-card text-ink-strong shadow-card ring-1 ring-lane"
-                    : "text-ink-2 hover:text-ink-strong"
+                    ? "bg-card text-ink-strong shadow-card"
+                    : "text-ink-2 hover:bg-hover hover:text-ink-strong"
                 }`}
               >
                 {opt.label}
@@ -89,7 +93,7 @@ export function ModerationPanel({
             type="button"
             onClick={onClose}
             aria-label="Fechar painel de moderação"
-            className="btn btn-sm btn-ghost"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-lane bg-card text-ink-2 transition-colors hover:border-lane-strong hover:text-ink-strong sm:h-9 sm:w-9"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -113,7 +117,7 @@ export function ModerationPanel({
           </EmptyState>
         </div>
       ) : (
-        <div className="divide-y divide-lane-soft">
+        <div className="divide-y divide-lane-soft [&>article:last-child]:rounded-b-[var(--radius-card)]">
           {items.map((item) => (
             <CheckinCard
               key={item.id}
@@ -130,6 +134,6 @@ export function ModerationPanel({
           ))}
         </div>
       )}
-    </section>
+    </ModalDialog>
   );
 }

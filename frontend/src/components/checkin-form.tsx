@@ -4,6 +4,7 @@ import {
   BookOpenCheck,
   Check,
   ChevronDown,
+  CloudUpload,
   ImagePlus,
   PenLine,
   RefreshCw,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -20,6 +22,7 @@ import {
   type KeyboardEvent,
 } from "react";
 
+import { BadgeArtwork, BADGE_META } from "@/components/badge-artwork";
 import { FocusTimer } from "@/components/focus-timer";
 import { CategoryIcon } from "@/components/lane-badge";
 import { Notice } from "@/components/ui";
@@ -33,7 +36,12 @@ import {
   type ScoringMode,
 } from "@/lib/api";
 import { CATEGORY_META, formatPointsLabel } from "@/lib/categories";
-import { enqueueOfflineCheckin } from "@/lib/offline-queue";
+import {
+  enqueueOfflineCheckin,
+  flushOfflineQueue,
+  getOfflineQueue,
+  subscribeOfflineQueue,
+} from "@/lib/offline-queue";
 import { safeImageUrl } from "@/lib/url";
 
 interface CheckinFormProps {
@@ -41,6 +49,9 @@ interface CheckinFormProps {
   scoringMode: ScoringMode;
   categoryConfigs: CategoryConfig[];
   otherChallengesCount: number;
+  userPointsToday?: number;
+  dailyPointsCap?: number;
+  todayCheckedIn?: boolean;
   onCreated: (checkin: CheckInCreated) => void;
   onPresenceChanged?: () => void;
 }
@@ -50,10 +61,16 @@ export function CheckinForm({
   scoringMode,
   categoryConfigs,
   otherChallengesCount,
+  userPointsToday,
+  dailyPointsCap,
+  todayCheckedIn,
   onCreated,
   onPresenceChanged,
 }: CheckinFormProps) {
-  const enabledConfigs = categoryConfigs.filter((c) => c.is_enabled);
+  const enabledConfigs = useMemo(
+    () => categoryConfigs.filter((c) => c.is_enabled),
+    [categoryConfigs],
+  );
   const [categorySlug, setCategorySlug] = useState<CategorySlug>(
     enabledConfigs[0]?.slug ?? "leetcode",
   );
@@ -77,9 +94,17 @@ export function CheckinForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [unlockedBadges, setUnlockedBadges] = useState<string[]>([]);
   const [justPublished, setJustPublished] = useState(false);
+  const [offlineCount, setOfflineCount] = useState(0);
+  const [flushingOffline, setFlushingOffline] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setOfflineCount(getOfflineQueue().length);
+    return subscribeOfflineQueue(() => setOfflineCount(getOfflineQueue().length));
+  }, []);
 
   useEffect(() => {
     if (!justPublished) return;
@@ -92,6 +117,30 @@ export function CheckinForm({
       setCategorySlug(enabledConfigs[0].slug);
     }
   }, [challengeId, categorySlug, enabledConfigs]);
+
+  useEffect(() => {
+    setUnlockedBadges([]);
+  }, [challengeId]);
+
+  function resetDraftFields() {
+    setTitle("");
+    setDescription("");
+    setEvidenceUrl("");
+    setImageUrl(null);
+    setDifficulty("");
+    setLanguage("");
+    setRepository("");
+    setBookTitle("");
+    setPagesRead("");
+    setTopic("");
+    setDurationMinutes("");
+  }
+
+  useEffect(() => {
+    resetDraftFields();
+    setError(null);
+    setSuccessMessage(null);
+  }, [challengeId]);
 
   function positiveNumber(value: string): number | undefined {
     const n = Number(value);
@@ -161,6 +210,7 @@ export function CheckinForm({
   }
 
   async function submitCheckin() {
+    if (submitting || uploadingImage) return;
     if (!title.trim()) {
       setError("Informe o título da tarefa para publicar.");
       titleRef.current?.focus();
@@ -168,6 +218,7 @@ export function CheckinForm({
     }
     setError(null);
     setSuccessMessage(null);
+    setUnlockedBadges([]);
     setSubmitting(true);
 
     const payload = {
@@ -182,10 +233,7 @@ export function CheckinForm({
 
     if (typeof window !== "undefined" && !window.navigator.onLine) {
       enqueueOfflineCheckin(challengeId, payload);
-      setTitle("");
-      setDescription("");
-      setEvidenceUrl("");
-      setImageUrl(null);
+      resetDraftFields();
       setSuccessMessage("Sem conexão: check-in salvo na fila offline e será enviado automaticamente.");
       setJustPublished(true);
       setSubmitting(false);
@@ -194,10 +242,7 @@ export function CheckinForm({
 
     try {
       const created = await createCheckin(challengeId, payload);
-      setTitle("");
-      setDescription("");
-      setEvidenceUrl("");
-      setImageUrl(null);
+      resetDraftFields();
       const parts = [
         `Check-in publicado (${formatPointsLabel(
           created.points_awarded,
@@ -212,9 +257,7 @@ export function CheckinForm({
         parts.push(`Não foi para: ${created.skipped_challenges.join(", ")}.`);
       }
       if (created.newly_unlocked_badges && created.newly_unlocked_badges.length > 0) {
-        parts.push(
-          `Nova(s) conquista(s) desbloqueada(s): ${created.newly_unlocked_badges.length}!`,
-        );
+        setUnlockedBadges(created.newly_unlocked_badges);
       }
       setSuccessMessage(parts.join(" "));
       setJustPublished(true);
@@ -223,10 +266,7 @@ export function CheckinForm({
     } catch (err) {
       if (err instanceof ApiError && err.status === 0) {
         enqueueOfflineCheckin(challengeId, payload);
-        setTitle("");
-        setDescription("");
-        setEvidenceUrl("");
-        setImageUrl(null);
+        resetDraftFields();
         setSuccessMessage(
           "Servidor inacessível: check-in salvo na fila offline para envio assim que reconectar.",
         );
@@ -251,6 +291,29 @@ export function CheckinForm({
     }
   }
 
+  const activeConfig = enabledConfigs.find((c) => c.slug === categorySlug);
+  const scoringHint = (() => {
+    if (scoringMode === "checkin") {
+      if (todayCheckedIn) {
+        return "Meta de hoje já garantida — este estudo entra no seu diário.";
+      }
+      return "Vale +1 check-in no desafio hoje.";
+    }
+    if (!activeConfig) return null;
+    if (
+      typeof userPointsToday === "number" &&
+      typeof dailyPointsCap === "number" &&
+      userPointsToday >= dailyPointsCap
+    ) {
+      return `Teto diário atingido (${userPointsToday}/${dailyPointsCap} pts) — entra no seu diário (+0 pts).`;
+    }
+    const baseText = `${CATEGORY_META[categorySlug].shortLabel}: +${activeConfig.base_points} pts base (teto da frente ${activeConfig.daily_cap}/dia)`;
+    if (typeof userPointsToday === "number" && typeof dailyPointsCap === "number") {
+      return `${baseText} · hoje ${userPointsToday}/${dailyPointsCap} pts.`;
+    }
+    return `${baseText}.`;
+  })();
+
   const detailsLabel =
     categorySlug === "books"
       ? "livro, páginas, notas, print, link"
@@ -264,12 +327,8 @@ export function CheckinForm({
       onSubmit={handleSubmit}
       onPaste={handlePaste}
       aria-labelledby="checkin-form-title"
-      className="card relative flex flex-col gap-4 overflow-hidden p-4 sm:p-5"
+      className="card flex flex-col gap-4 p-4 sm:p-5"
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-accent-bright via-gold to-grape"
-      />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/12 text-accent-text">
@@ -297,7 +356,7 @@ export function CheckinForm({
             }}
           />
           <span className="hidden shrink-0 text-xs text-ink-2 md:inline">
-            <kbd className="rounded-md border border-lane bg-well px-1.5 py-0.5 font-mono text-[11px] text-ink-strong">
+            <kbd className="rounded-md bg-well px-1.5 py-0.5 font-mono text-[11px] text-ink-strong">
               Ctrl+Enter
             </kbd>{" "}
             publica
@@ -307,7 +366,7 @@ export function CheckinForm({
 
       <fieldset>
         <legend className="sr-only">Categoria de estudo</legend>
-        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible">
+        <div className="no-scrollbar scroll-fade-x sm:no-scroll-fade -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 pr-5 sm:flex-wrap sm:overflow-visible sm:pr-1">
           {enabledConfigs.map((cfg) => {
             const meta = CATEGORY_META[cfg.slug];
             const active = cfg.slug === categorySlug;
@@ -339,7 +398,7 @@ export function CheckinForm({
           <div
             role="group"
             aria-labelledby="checkin-difficulty-label"
-            className="inline-flex rounded-xl border border-lane bg-well p-0.5"
+            className="well inline-flex gap-0.5 p-1"
           >
             {(
               [
@@ -353,19 +412,16 @@ export function CheckinForm({
                 type="button"
                 aria-pressed={difficulty === opt.value}
                 onClick={() => setDifficulty((prev) => (prev === opt.value ? "" : opt.value))}
-                className={`min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors ${
+                className={`min-h-11 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-9 ${
                   difficulty === opt.value
-                    ? "bg-card text-ink-strong shadow-card ring-1 ring-lane"
-                    : "text-ink-2 hover:text-ink-strong"
+                    ? "bg-ink-strong text-canvas"
+                    : "text-ink-2 hover:bg-hover hover:text-ink-strong"
                 }`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
-          {scoringMode === "points" && !difficulty && (
-            <span className="text-xs text-ink-2">Sem escolher, pontua como Fácil.</span>
-          )}
         </div>
       )}
 
@@ -391,6 +447,7 @@ export function CheckinForm({
             onKeyDown={handleKeyDown}
             placeholder="Ex.: Merge K Sorted Lists / Cap. 5 do DDIA"
             aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "checkin-form-error" : undefined}
             className="field min-h-12 pl-10 text-base"
             required
           />
@@ -419,14 +476,16 @@ export function CheckinForm({
         </button>
       </div>
 
-      <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+      {scoringHint && <p className="text-xs text-ink-2">{scoringHint}</p>}
+
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             aria-expanded={showDetails}
             aria-controls="checkin-details"
             onClick={() => setShowDetails((prev) => !prev)}
-            className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-lg text-xs font-semibold text-ink-2 transition-colors hover:text-accent-text"
+            className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg px-1 text-xs font-semibold text-ink-2 transition-colors hover:text-accent-text sm:min-h-9"
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform ${showDetails ? "rotate-180" : ""}`}
@@ -446,15 +505,23 @@ export function CheckinForm({
             type="button"
             disabled={uploadingImage}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg text-xs font-semibold text-ink-2 transition-colors hover:text-accent-text"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-xs font-semibold text-ink-2 transition-colors hover:text-accent-text sm:min-h-9"
           >
             <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-            {uploadingImage ? "Enviando print..." : imageUrl ? "Trocar print" : "Anexar print (Ctrl+V)"}
+            {uploadingImage ? (
+              "Enviando print..."
+            ) : imageUrl ? (
+              "Trocar print"
+            ) : (
+              <>
+                Anexar print <span className="hidden md:inline">(Ctrl+V)</span>
+              </>
+            )}
           </button>
         </div>
 
         {canCrosspost && (
-          <label className="flex min-h-9 w-fit items-center gap-2 text-xs text-ink-3">
+          <label className="flex min-h-11 w-fit items-center gap-2 text-xs text-ink-3 sm:min-h-9">
             <input
               type="checkbox"
               checked={onlyThisChallenge}
@@ -480,7 +547,7 @@ export function CheckinForm({
       {showDetails && (
         <div
           id="checkin-details"
-          className="animate-reveal flex flex-col gap-3 rounded-2xl bg-well p-3.5 ring-1 ring-lane-soft"
+          className="well animate-reveal flex flex-col gap-3 rounded-2xl p-3.5"
         >
           {categorySlug === "leetcode" && (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -607,12 +674,16 @@ export function CheckinForm({
           {previewImg && (
             <div className="relative w-fit overflow-hidden rounded-xl border border-lane bg-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={previewImg} alt="Prévia da evidência anexada" className="max-h-40 w-auto" />
+              <img
+                src={previewImg}
+                alt="Prévia da evidência anexada"
+                className="max-h-40 w-auto"
+              />
               <button
                 type="button"
                 aria-label="Remover print anexado"
                 onClick={() => setImageUrl(null)}
-                className="absolute top-1.5 right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-shell/85 text-white hover:bg-shell"
+                className="absolute top-1.5 right-1.5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-shell/85 text-white hover:bg-shell sm:h-8 sm:w-8"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -621,15 +692,66 @@ export function CheckinForm({
         </div>
       )}
 
-      {error && (
-        <Notice tone="error" onDismiss={() => setError(null)}>
-          {error}
+      {offlineCount > 0 && (
+        <Notice
+          tone="info"
+          action={
+            <button
+              type="button"
+              disabled={flushingOffline}
+              onClick={() => {
+                setFlushingOffline(true);
+                void flushOfflineQueue({ includePermanent: true }).finally(() =>
+                  setFlushingOffline(false),
+                );
+              }}
+              className="btn btn-sm btn-secondary shrink-0"
+            >
+              <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
+              {flushingOffline ? "Reenviando..." : "Reenviar fila"}
+            </button>
+          }
+        >
+          {offlineCount} check-in(s) salvo(s) na fila offline aguardando envio.
         </Notice>
       )}
 
+      {error && (
+        <div id="checkin-form-error">
+          <Notice tone="error" onDismiss={() => setError(null)}>
+            {error}
+          </Notice>
+        </div>
+      )}
+
       {successMessage && (
-        <Notice tone="success" onDismiss={() => setSuccessMessage(null)}>
-          {successMessage}
+        <Notice
+          tone="success"
+          onDismiss={() => {
+            setSuccessMessage(null);
+            setUnlockedBadges([]);
+          }}
+        >
+          <p>{successMessage}</p>
+          {unlockedBadges.length > 0 && (
+            <ul
+              aria-label="Conquistas desbloqueadas"
+              className="mt-2 flex flex-wrap items-center gap-2"
+            >
+              {unlockedBadges.map((badgeKey) => {
+                const badge = BADGE_META[badgeKey] ?? { title: "Nova conquista", icon: "medal" };
+                return (
+                  <li
+                    key={badgeKey}
+                    className="animate-stamp inline-flex items-center gap-1.5 rounded-full border border-emerald-700/30 bg-card px-2.5 py-1 text-xs font-bold text-ink-strong"
+                  >
+                    <BadgeArtwork badgeKey={badgeKey} icon={badge.icon} size="sm" />
+                    <span>{badge.title}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </Notice>
       )}
     </form>

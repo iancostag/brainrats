@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { ModalDialog } from "@/components/modal-dialog";
 import { Notice } from "@/components/ui";
 import {
   leaveChallenge,
@@ -157,9 +158,12 @@ export function ChallengeManageModal({
   }
 
   return (
-    <section
-      aria-labelledby="manage-challenge-title"
-      className="card animate-reveal flex flex-col gap-5 p-5"
+    <ModalDialog
+      open
+      onClose={onClose}
+      labelledBy="manage-challenge-title"
+      maxWidthClass="sm:max-w-2xl"
+      panelClassName="card flex w-full flex-col gap-5 p-5"
     >
       <div className="flex items-center justify-between gap-3 border-b border-lane-soft pb-3">
         <h2 id="manage-challenge-title" className="section-title">
@@ -170,7 +174,7 @@ export function ChallengeManageModal({
           type="button"
           onClick={onClose}
           aria-label="Fechar gestão do desafio"
-          className="btn btn-sm btn-ghost"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-lane bg-card text-ink-2 transition-colors hover:border-lane-strong hover:text-ink-strong sm:h-9 sm:w-9"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -321,7 +325,7 @@ export function ChallengeManageModal({
           {detail.leaderboard.length > 1 && (
             <div className="border-t border-lane-soft pt-4">
               <h3 className="eyebrow mb-2">Membros ({detail.leaderboard.length})</h3>
-              <ul className="divide-y divide-lane-soft rounded-xl bg-well ring-1 ring-lane-soft">
+              <ul className="divide-y divide-lane-soft rounded-xl bg-well">
                 {detail.leaderboard.map((member) => (
                   <li
                     key={member.user_id}
@@ -330,7 +334,7 @@ export function ChallengeManageModal({
                     <div>
                       <span className="font-bold text-ink-strong">{member.display_name}</span>{" "}
                       <span className="font-mono text-ink-muted">@{member.username}</span>{" "}
-                      <span className="rounded bg-card px-1.5 py-0.5 font-mono text-[10px] text-ink-2 ring-1 ring-lane-soft">
+                      <span className="rounded bg-card px-1.5 py-0.5 font-mono text-[10px] text-ink-2">
                         {member.role}
                       </span>
                     </div>
@@ -349,7 +353,7 @@ export function ChallengeManageModal({
                           type="button"
                           disabled={busy}
                           onClick={() => void handleRemoveMember(member.user_id, member.display_name)}
-                          className="btn btn-sm btn-secondary text-red-800"
+                          className="btn btn-sm btn-danger-outline"
                         >
                           <UserMinus className="h-3 w-3" aria-hidden="true" /> Remover
                         </button>
@@ -371,11 +375,11 @@ export function ChallengeManageModal({
           type="button"
           disabled={busy}
           onClick={() => void handleLeave()}
-          className="btn btn-sm btn-secondary text-red-800 hover:border-red-600/40"
+          className="btn btn-sm btn-danger-outline"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Sair do desafio
         </button>
       </div>
-    </section>
+    </ModalDialog>
   );
 }

@@ -37,10 +37,10 @@ interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Início", shortLabel: "Início", icon: Home, mobile: true },
-  { id: "progress", label: "Meu Progresso", shortLabel: "Progresso", icon: BarChart3, mobile: true },
+  { id: "progress", label: "Diário", shortLabel: "Diário", icon: BarChart3, mobile: true },
   { id: "ranking", label: "Ranking", shortLabel: "Ranking", icon: Trophy, mobile: true },
   { id: "challenges", label: "Desafios", shortLabel: "Desafios", icon: Swords, mobile: true },
-  { id: "integrations", label: "Integrações", shortLabel: "Sync", icon: Plug, mobile: true },
+  { id: "integrations", label: "Conectar", shortLabel: "Conectar", icon: Plug, mobile: true },
   { id: "settings", label: "Configurações", shortLabel: "Ajustes", icon: Settings, mobile: false },
 ];
 
@@ -72,12 +72,16 @@ function streakMessage(snapshot: StreakSnapshot): string {
 }
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
+  const px = compact ? 36 : 44;
   return (
     <span className="flex items-center gap-2.5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/logo-icon.jpg"
         alt=""
+        width={px}
+        height={px}
+        decoding="async"
         className={`${compact ? "h-9 w-9" : "h-11 w-11"} shrink-0 rounded-xl object-cover ring-1 ring-white/10`}
       />
       <span
@@ -111,11 +115,21 @@ export function AppShell({
       </a>
 
       {/* Sidebar: trilho de ícones em lg, completa em xl. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[5.5rem] flex-col bg-shell px-3 py-5 text-white lg:flex xl:w-64 xl:px-4">
+      <aside
+        aria-label="Navegação lateral"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[5.5rem] flex-col bg-shell px-3 py-5 text-white lg:flex xl:w-64 xl:px-4"
+      >
         <div className="flex justify-center xl:justify-start xl:px-2">
           <span className="xl:hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-icon.jpg" alt="BrainRats" className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/10" />
+            <img
+              src="/logo-icon.jpg"
+              alt="BrainRats"
+              width={44}
+              height={44}
+              decoding="async"
+              className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/10"
+            />
           </span>
           <span className="hidden xl:block">
             <BrandMark />
@@ -135,12 +149,12 @@ export function AppShell({
                 onClick={() => onNavigate(item.id)}
                 className={`group flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition-colors xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-sm ${
                   active
-                    ? "bg-accent text-white shadow-[0_10px_24px_-10px_rgb(244_81_30/0.8)]"
+                    ? "bg-accent text-white"
                     : "text-slate-300 hover:bg-shell-raised hover:text-white"
                 }`}
               >
                 <Icon
-                  className={`h-5 w-5 shrink-0 ${active ? "" : "text-slate-400 group-hover:text-white"}`}
+                  className={`h-5 w-5 shrink-0 ${active ? "" : "text-slate-300 group-hover:text-white"}`}
                   aria-hidden="true"
                 />
                 <span className="xl:hidden">{item.shortLabel}</span>
@@ -168,13 +182,9 @@ export function AppShell({
             {/* Sidebar completa: card de ofensiva com a semana. */}
             <section
               aria-label="Sua ofensiva"
-              className="relative mt-auto hidden overflow-hidden rounded-2xl bg-linear-to-b from-shell-raised to-shell-active p-4 ring-1 ring-white/5 xl:block"
+              className="mt-auto hidden rounded-2xl bg-shell-raised p-4 ring-1 ring-white/5 xl:block"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-accent-bright/25 blur-2xl"
-              />
-              <div className="relative flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <Flame
                   className={`h-7 w-7 text-accent-bright ${streak.streak > 0 ? "animate-flicker" : ""}`}
                   aria-hidden="true"
@@ -182,17 +192,17 @@ export function AppShell({
                 <p>
                   <span className="font-score text-3xl leading-none">{streak.streak}</span>{" "}
                   <span className="text-sm font-bold">{streak.streak === 1 ? "dia" : "dias"}</span>
-                  <span className="block text-xs text-slate-400">de ofensiva</span>
+                  <span className="block text-xs text-slate-300">de ofensiva</span>
                 </p>
               </div>
-              <div className="relative mt-3">
+              <div className="mt-3">
                 <WeekStrip
                   days={streak.days}
                   summary={streak.summary}
                   todayProgress={streak.todayProgress}
                 />
               </div>
-              <p className="relative mt-2 text-xs font-semibold text-slate-200">
+              <p className="mt-2 text-xs font-semibold text-slate-200">
                 {streakMessage(streak)}
               </p>
             </section>
@@ -201,8 +211,8 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-[5.5rem] xl:pl-64">
-        <header className="sticky top-0 z-20 border-b border-lane-soft/80 bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 border-b border-lane-soft bg-canvas pt-[env(safe-area-inset-top)]">
+          <div className="mx-auto flex min-h-16 max-w-[76rem] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <span className="lg:hidden">
                 <BrandMark compact />
@@ -223,7 +233,7 @@ export function AppShell({
               <ThemeToggle />
               <ActionMenu
                 label="Menu do perfil"
-                triggerClassName="inline-flex min-h-10 items-center gap-2 rounded-xl border border-lane bg-card py-1 pr-2.5 pl-1 text-sm font-semibold text-ink-strong transition-colors hover:border-lane-strong"
+                triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-xl border border-lane bg-card py-1 pr-2.5 pl-1 text-sm font-semibold text-ink-strong transition-colors hover:border-lane-strong"
                 trigger={
                   <>
                     <Avatar name={user.display_name} src={user.avatar_url} size="sm" />
