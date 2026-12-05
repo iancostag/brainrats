@@ -67,4 +67,18 @@ describe("OAuth one-time code exchange and safe Markdown", () => {
     expect(screen.getByText("Malicioso")).toBeVisible();
     expect(screen.getByText("const x = 1")).toBeVisible();
   });
+
+  it("blocks arbitrary external markdown images while allowing safe upload images", () => {
+    const safeUpload = `/api/v1/uploads/${"b".repeat(32)}.webp`;
+    render(
+      <MarkdownContent
+        content={`![tracker](https://evil.test/pixel.png) e ![print](${safeUpload})`}
+      />,
+    );
+
+    const imgs = screen.getAllByRole("img");
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0]).toHaveAttribute("src", expect.stringContaining(safeUpload));
+    expect(screen.getByText(/imagem externa bloqueada: tracker/i)).toBeVisible();
+  });
 });

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError, clearStoredToken, createCheckin, setStoredToken } from "@/lib/api";
 import { enqueueOfflineCheckin, flushOfflineQueue, getOfflineQueue } from "@/lib/offline-queue";
 import { applyOptimisticReaction } from "@/lib/queries";
 import { safeExternalUrl, safeImageUrl } from "@/lib/url";
@@ -49,6 +50,31 @@ describe("offline checkin queue and optimistic reactions", () => {
     const res = await flushOfflineQueue();
     expect(res).toEqual({ synced: 1, remaining: 0 });
     expect(getOfflineQueue()).toHaveLength(0);
+  });
+
+  it("clears offline queue on logout and flags 4xx permanent failures", async () => {
+    setStoredToken("token-user-a");
+    enqueueOfflineCheckin("ch-1", {
+      category_slug: "project",
+      title: "Estudo privado",
+      metadata_json: {},
+    });
+    expect(getOfflineQueue()).toHaveLength(1);
+
+    clearStoredToken();
+    expect(getOfflineQueue()).toHaveLength(0);
+
+    enqueueOfflineCheckin("ch-1", {
+      category_slug: "project",
+      title: "Payload inválido",
+      metadata_json: {},
+    });
+    vi.mocked(createCheckin).mockRejectedValueOnce(new ApiError("Desafio inválido", 422));
+
+    const first = await flushOfflineQueue();
+    expect(first).toEqual({ synced: 0, remaining: 1 });
+    expect(getOfflineQueue()[0]?.permanent).toBe(true);
+    expect(getOfflineQueue()[0]?.lastError).toBe("Desafio inválido");
   });
 
   it("toggles reactions optimistically without mutating original object", () => {
