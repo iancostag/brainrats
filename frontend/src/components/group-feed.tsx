@@ -1,7 +1,7 @@
 "use client";
 
 import { Inbox, RefreshCw, Zap } from "lucide-react";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 
 import { AutoSyncGroupCard } from "@/components/auto-sync-group-card";
 import { CheckinCard } from "@/components/checkin-card";
@@ -52,7 +52,7 @@ interface GroupFeedProps {
   isAdmin: boolean;
   isMember: boolean;
   scoringMode: ScoringMode;
-  onUpdated: (updated: CheckIn) => void;
+  onUpdated: (updated: CheckIn, opts?: { affectsScore?: boolean }) => void;
   onDeleted?: (checkinId: string) => void;
   hasMore: boolean;
   loadingMore: boolean;
@@ -60,7 +60,7 @@ interface GroupFeedProps {
   onOpenProfile?: (username: string) => void;
 }
 
-export function GroupFeed({
+export const GroupFeed = memo(function GroupFeed({
   feed,
   filter,
   onFilterChange,
@@ -87,10 +87,10 @@ export function GroupFeed({
   const entries = useMemo(() => groupEntries(filtered), [filtered]);
 
   return (
-    <section aria-labelledby="feed-title" className="card overflow-hidden">
+    <section aria-labelledby="feed-title" className="card">
       <div className="flex flex-col gap-3 border-b border-lane-soft px-4 py-4 sm:px-5">
         <h2 id="feed-title" className="section-title">
-          <Zap className="h-5 w-5 fill-gold text-gold" aria-hidden="true" />
+          <Zap className="h-5 w-5 text-accent-text" aria-hidden="true" />
           Entregas do grupo
           <span className="font-score text-base text-ink-2">({filtered.length})</span>
         </h2>
@@ -115,7 +115,7 @@ export function GroupFeed({
           </EmptyState>
         </div>
       ) : (
-        <div className="divide-y divide-lane-soft">
+        <div className="divide-y divide-lane-soft [&>article:last-child]:rounded-b-[var(--radius-card)]">
           {entries.map((entry) =>
             entry.type === "group" ? (
               <AutoSyncGroupCard
@@ -167,4 +167,4 @@ export function GroupFeed({
       )}
     </section>
   );
-}
+});

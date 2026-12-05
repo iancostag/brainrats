@@ -15,11 +15,11 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { ActionMenu, type ActionMenuItem } from "@/components/action-menu";
 import { CategoryBadge } from "@/components/lane-badge";
-import { MarkdownContent } from "@/components/markdown-content";
+import { SmartMarkdownContent } from "@/components/markdown-preview";
 import { Avatar, Notice } from "@/components/ui";
 import {
   addComment,
@@ -48,7 +48,8 @@ interface CheckinCardProps {
   isChallengeAdmin: boolean;
   isMember: boolean;
   scoringMode: ScoringMode;
-  onUpdated: (updated: CheckIn) => void;
+  headingLevel?: "h3" | "h4";
+  onUpdated: (updated: CheckIn, opts?: { affectsScore?: boolean }) => void;
   onDeleted?: (checkinId: string) => void;
   onOpenProfile?: (username: string) => void;
 }
@@ -66,16 +67,18 @@ const SOURCE_LABELS: Record<CheckIn["source"], string> = {
   leetcode: "LeetCode Auto",
 };
 
-export function CheckinCard({
+export const CheckinCard = memo(function CheckinCard({
   checkin,
   currentUserId,
   isChallengeAdmin,
   isMember,
   scoringMode,
+  headingLevel = "h3",
   onUpdated,
   onDeleted,
   onOpenProfile,
 }: CheckinCardProps) {
+  const TitleHeading = headingLevel;
   const isAuthor = checkin.user_id === currentUserId;
 
   const [editing, setEditing] = useState(false);
@@ -95,12 +98,52 @@ export function CheckinCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function runAction(fn: () => Promise<CheckIn>) {
+  const commentBtnRef = useRef<HTMLButtonElement>(null);
+  const actionMenuRef = useRef<HTMLDivElement>(null);
+  const commentInputRef = useRef<HTMLInputElement>(null);
+  const reportInputRef = useRef<HTMLInputElement>(null);
+  const moderateInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (showCommentBox) commentInputRef.current?.focus();
+  }, [showCommentBox]);
+
+  useEffect(() => {
+    if (showReportBox) reportInputRef.current?.focus();
+  }, [showReportBox]);
+
+  useEffect(() => {
+    if (showModerateBox) moderateInputRef.current?.focus();
+  }, [showModerateBox]);
+
+  function focusActionMenuTrigger() {
+    actionMenuRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
+  }
+
+  function closeCommentBox(restoreFocus = false) {
+    setShowCommentBox(false);
+    if (restoreFocus) commentBtnRef.current?.focus();
+  }
+
+  function closeReportBox(restoreFocus = false) {
+    setShowReportBox(false);
+    if (restoreFocus) focusActionMenuTrigger();
+  }
+
+  function closeModerateBox(restoreFocus = false) {
+    setShowModerateBox(false);
+    if (restoreFocus) focusActionMenuTrigger();
+  }
+
+  async function runAction(
+    fn: () => Promise<CheckIn>,
+    opts?: { affectsScore?: boolean },
+  ) {
     setError(null);
     setBusy(true);
     try {
       const updated = await fn();
-      onUpdated(updated);
+      onUpdated(updated, opts);
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao processar ação.");
@@ -184,12 +227,14 @@ export function CheckinCard({
 
   async function handleConfirmInvalidate(event: FormEvent) {
     event.preventDefault();
-    const ok = await runAction(() =>
-      moderateCheckin(
-        checkin.id,
-        "invalidate",
-        moderateReason.trim() || "Invalidado pelo criador do desafio.",
-      ),
+    const ok = await runAction(
+      () =>
+        moderateCheckin(
+          checkin.id,
+          "invalidate",
+          moderateReason.trim() || "Invalidado pelo criador do desafio.",
+        ),
+      { affectsScore: true },
     );
     if (ok) {
       setModerateReason("");
@@ -238,7 +283,8 @@ export function CheckinCard({
             label: "Restaurar pontos",
             icon: RotateCcw,
             disabled: busy,
-            onSelect: () => void runAction(() => moderateCheckin(checkin.id, "restore")),
+            onSelect: () =>
+              void runAction(() => moderateCheckin(checkin.id, "restore"), { affectsScore: true }),
           }
         : {
             label: "Invalidar",
@@ -292,26 +338,33 @@ export function CheckinCard({
               onClick={() => setEditing(false)}
               className="btn btn-sm btn-secondary"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" /> Cancelar (Esc)
+              <X className="h-3.5 w-3.5" aria-hidden="true" /> Cancelar{" "}
+              <span className="hidden md:inline">(Esc)</span>
             </button>
           </div>
         </form>
       ) : (
-        <div className="sm:pl-[3.25rem]">
-          <h3
-            className={`text-[15px] leading-snug font-bold text-ink-strong ${
+        <div className="min-w-0 sm:pl-[3.25rem]">
+          <TitleHeading
+            className={`break-words text-[15px] leading-snug font-bold text-ink-strong ${
               isInvalidated ? "line-through decoration-red-700/60" : ""
             }`}
           >
             {checkin.title}
-          </h3>
+          </TitleHeading>
           {checkin.description && (
-            <MarkdownContent content={checkin.description} className="mt-1" />
+            <SmartMarkdownContent content={checkin.description} className="mt-1" />
           )}
           {safeImage && (
             <div className="mt-2.5">
               <button
                 type="button"
+                aria-pressed={imageZoomed}
+                aria-label={
+                  imageZoomed
+                    ? `Reduzir evidência visual de ${checkin.title}`
+                    : `Ampliar evidência visual de ${checkin.title}`
+                }
                 onClick={() => setImageZoomed((prev) => !prev)}
                 className="block overflow-hidden rounded-xl border border-lane bg-well text-left"
               >
@@ -319,10 +372,12 @@ export function CheckinCard({
                 <img
                   src={safeImage}
                   alt={`Evidência visual de ${checkin.title}`}
+                  loading="lazy"
+                  decoding="async"
                   className={
                     imageZoomed
                       ? "max-h-[32rem] w-auto object-contain"
-                      : "max-h-56 w-auto object-cover"
+                      : "h-48 w-full max-w-sm object-cover"
                   }
                 />
               </button>
@@ -333,7 +388,7 @@ export function CheckinCard({
               {metadataChips.map((chip, idx) => (
                 <span
                   key={`${chip}-${idx}`}
-                  className="rounded-md bg-well px-2 py-0.5 font-mono text-[11px] font-medium text-ink-3 ring-1 ring-lane-soft"
+                  className="well px-2 py-0.5 font-mono text-[11px] font-medium text-ink-3"
                 >
                   {chip}
                 </span>
@@ -343,7 +398,7 @@ export function CheckinCard({
                   href={safeEvidence}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-7 items-center gap-1 rounded-md px-1.5 text-xs font-semibold text-link hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-md px-1.5 text-xs font-semibold text-link hover:underline sm:min-h-7"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Ver evidência
                 </a>
@@ -368,7 +423,7 @@ export function CheckinCard({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleDeleteSelf()}
-                className="btn btn-sm bg-red-700 text-white hover:bg-red-700/90"
+                className="btn btn-sm btn-danger"
               >
                 Confirmar exclusão
               </button>
@@ -415,13 +470,13 @@ export function CheckinCard({
                 aria-label={`Reagir com ${item.label} (${count})`}
                 aria-pressed={active}
                 onClick={() => void handleOptimisticReaction(item.type)}
-                className={`inline-flex min-h-9 min-w-10 items-center justify-center gap-1 rounded-full border px-2 text-xs font-semibold transition-[background-color,border-color,opacity,transform] active:scale-95 ${
+                className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border px-2 text-xs font-semibold transition-[background-color,border-color,transform] active:scale-95 sm:min-h-9 sm:min-w-10 ${
                   active
                     ? "border-accent/50 bg-accent/10 text-accent-strong"
                     : count > 0
                       ? "border-lane bg-card text-ink-2 hover:border-lane-strong hover:text-ink-strong"
-                      : "border-transparent text-ink-2 opacity-60 hover:border-lane hover:bg-card hover:opacity-100 focus-visible:opacity-100"
-                } disabled:opacity-40`}
+                      : "border-lane-soft bg-well/60 text-ink-2 hover:border-lane hover:bg-card hover:text-ink-strong"
+                } disabled:opacity-60`}
               >
                 <span aria-hidden="true">{item.emoji}</span>
                 {count > 0 && <span className="font-score text-sm">{count}</span>}
@@ -433,6 +488,7 @@ export function CheckinCard({
         <div className="flex items-center gap-0.5">
           {isMember && (
             <button
+              ref={commentBtnRef}
               type="button"
               aria-expanded={showCommentBox}
               onClick={() => setShowCommentBox((prev) => !prev)}
@@ -445,7 +501,9 @@ export function CheckinCard({
               )}
             </button>
           )}
-          <ActionMenu items={menuItems} label="Mais ações do check-in" />
+          <div ref={actionMenuRef}>
+            <ActionMenu items={menuItems} label="Mais ações do check-in" />
+          </div>
         </div>
       </div>
 
@@ -455,15 +513,19 @@ export function CheckinCard({
           className="animate-reveal flex flex-col gap-2 rounded-xl border border-red-600/30 bg-red-50 p-3 sm:ml-[3.25rem]"
         >
           <span className="text-xs font-semibold text-red-950">
-            Confirmar invalidação (os pontos serão removidos do ranking):
+            Confirmar invalidação (
+            {scoringMode === "checkin"
+              ? "este estudo perderá o ponto e outro check-in válido do dia poderá assumir o ponto único"
+              : "os pontos serão removidos do ranking"}
+            ):
           </span>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
+              ref={moderateInputRef}
               type="text"
-              autoFocus
               value={moderateReason}
               onChange={(e) => setModerateReason(e.target.value)}
-              onKeyDown={(e) => handleEscape(e, () => setShowModerateBox(false))}
+              onKeyDown={(e) => handleEscape(e, () => closeModerateBox(true))}
               placeholder="Motivo visível no card (ex.: commit vazio / fora do escopo)..."
               aria-label="Motivo da invalidação"
               className="field min-h-10 flex-1 border-red-600/40 bg-card text-xs"
@@ -473,13 +535,13 @@ export function CheckinCard({
               <button
                 type="submit"
                 disabled={busy}
-                className="btn btn-sm min-h-10 bg-red-700 text-white hover:bg-red-700/90"
+                className="btn btn-sm btn-danger min-h-10"
               >
                 Confirmar
               </button>
               <button
                 type="button"
-                onClick={() => setShowModerateBox(false)}
+                onClick={() => closeModerateBox(true)}
                 className="btn btn-sm btn-secondary min-h-10"
               >
                 Cancelar
@@ -495,11 +557,11 @@ export function CheckinCard({
           className="animate-reveal flex flex-col gap-2 sm:ml-[3.25rem] sm:flex-row"
         >
           <input
+            ref={reportInputRef}
             type="text"
-            autoFocus
             value={reportReason}
             onChange={(e) => setReportReason(e.target.value)}
-            onKeyDown={(e) => handleEscape(e, () => setShowReportBox(false))}
+            onKeyDown={(e) => handleEscape(e, () => closeReportBox(true))}
             placeholder="Descreva o motivo da denúncia..."
             aria-label="Motivo da denúncia"
             className="field min-h-10 flex-1 text-xs"
@@ -509,13 +571,13 @@ export function CheckinCard({
             <button
               type="submit"
               disabled={busy}
-              className="btn btn-sm min-h-10 bg-amber-700 text-white hover:bg-amber-700/90 dark:text-shell"
+              className="btn btn-sm btn-warning min-h-10"
             >
               Enviar denúncia
             </button>
             <button
               type="button"
-              onClick={() => setShowReportBox(false)}
+              onClick={() => closeReportBox(true)}
               className="btn btn-sm btn-secondary min-h-10"
             >
               Cancelar
@@ -525,7 +587,7 @@ export function CheckinCard({
       )}
 
       {checkin.comments.length > 0 && (
-        <ul className="space-y-1.5 rounded-xl border border-lane bg-well px-3 py-2.5 sm:ml-[3.25rem]">
+        <ul className="well space-y-1.5 px-3 py-2.5 sm:ml-[3.25rem]">
           {checkin.comments.map((cm) => {
             const canDeleteComment = cm.user_id === currentUserId || isChallengeAdmin;
             return (
@@ -533,7 +595,7 @@ export function CheckinCard({
                 key={cm.id}
                 className="flex items-start justify-between gap-2 text-xs text-ink-3"
               >
-                <span className="min-w-0">
+                <span className="min-w-0 break-words">
                   <span className="font-semibold text-ink-strong">{cm.display_name}</span>{" "}
                   <span className="font-mono text-ink-muted">@{cm.username}:</span> {cm.content}
                 </span>
@@ -543,9 +605,9 @@ export function CheckinCard({
                     disabled={busy}
                     aria-label="Excluir comentário"
                     onClick={() => void handleDeleteComment(cm.id)}
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-lane-soft hover:text-red-800"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-lane-soft hover:text-red-800 sm:h-8 sm:w-8"
                   >
-                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 )}
               </li>
@@ -557,17 +619,17 @@ export function CheckinCard({
       {isMember && showCommentBox && (
         <form
           onSubmit={handleAddComment}
-          className="animate-reveal flex items-center gap-2 sm:ml-[3.25rem]"
+          className="animate-reveal flex min-w-0 flex-wrap items-center gap-2 sm:ml-[3.25rem]"
         >
           <input
+            ref={commentInputRef}
             type="text"
-            autoFocus
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
-            onKeyDown={(e) => handleEscape(e, () => setShowCommentBox(false))}
+            onKeyDown={(e) => handleEscape(e, () => closeCommentBox(true))}
             placeholder="Adicionar comentário..."
             aria-label="Adicionar comentário"
-            className="field min-h-10 flex-1 text-xs"
+            className="field min-h-10 min-w-0 flex-1 text-xs"
           />
           <button
             type="submit"
@@ -586,7 +648,7 @@ export function CheckinCard({
       )}
     </article>
   );
-}
+});
 
 const SOURCE_ICONS: Record<CheckIn["source"], LucideIcon> = {
   manual: PenLine,
@@ -596,10 +658,8 @@ const SOURCE_ICONS: Record<CheckIn["source"], LucideIcon> = {
 
 const SOURCE_CHIP_CLASSES: Record<CheckIn["source"], string> = {
   manual: "bg-well text-ink-2 ring-lane",
-  github:
-    "bg-slate-900 text-white ring-slate-900/20 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-500/40",
-  leetcode:
-    "bg-orange-100 text-orange-950 ring-orange-600/30 dark:bg-[#331a0d] dark:text-[#ffb088] dark:ring-orange-400/35",
+  github: "bg-well text-ink-3 ring-lane",
+  leetcode: "bg-well text-ink-3 ring-lane",
 };
 
 export function SourceChip({ source, suffix }: { source: CheckIn["source"]; suffix?: string }) {
@@ -670,18 +730,18 @@ export function CheckinHeader({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 truncate leading-6">
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 leading-6">
             {onOpenProfile ? (
               <button
                 type="button"
                 onClick={() => onOpenProfile(checkin.username)}
-                className="font-bold text-ink-strong transition-colors hover:text-accent-text"
+                className="truncate text-left font-bold text-ink-strong transition-colors hover:text-accent-text"
               >
                 {checkin.display_name}
               </button>
             ) : (
-              <span className="font-bold text-ink-strong">{checkin.display_name}</span>
-            )}{" "}
+              <span className="truncate font-bold text-ink-strong">{checkin.display_name}</span>
+            )}
             <span className="font-mono text-xs text-ink-muted">@{checkin.username}</span>
           </p>
           <PointsPill
@@ -691,7 +751,7 @@ export function CheckinHeader({
           />
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
-          <time dateTime={checkin.study_date} title={checkin.study_date} className="font-medium">
+          <time dateTime={checkin.study_date} className="font-medium">
             {formatStudyDate(checkin.study_date)}
           </time>
           <span aria-hidden="true" className="text-ink-faint">

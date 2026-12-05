@@ -1,10 +1,9 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 
-import { Dashboard } from "@/components/dashboard";
-import { LoginView } from "@/components/login-view";
 import {
   ApiError,
   clearStoredToken,
@@ -15,6 +14,36 @@ import {
   type User,
 } from "@/lib/api";
 import { getPendingInvite, setPendingInvite } from "@/lib/invite";
+
+const Dashboard = dynamic(() => import("@/components/dashboard").then((m) => m.Dashboard), {
+  loading: () => (
+    <main
+      role="status"
+      aria-live="polite"
+      className="flex min-h-screen items-center justify-center bg-canvas px-6"
+    >
+      <div className="card flex items-center gap-3 px-5 py-3 text-sm font-medium text-ink-2">
+        <RefreshCw className="h-4 w-4 animate-spin text-accent-text" aria-hidden="true" />
+        <span>Abrindo painel do BrainRats...</span>
+      </div>
+    </main>
+  ),
+});
+
+const LoginView = dynamic(() => import("@/components/login-view").then((m) => m.LoginView), {
+  loading: () => (
+    <main
+      role="status"
+      aria-live="polite"
+      className="flex min-h-screen items-center justify-center bg-canvas px-6"
+    >
+      <div className="card flex items-center gap-3 px-5 py-3 text-sm font-medium text-ink-2">
+        <RefreshCw className="h-4 w-4 animate-spin text-accent-text" aria-hidden="true" />
+        <span>Carregando acesso...</span>
+      </div>
+    </main>
+  ),
+});
 
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -136,10 +165,14 @@ export default function HomePage() {
         className="flex min-h-screen items-center justify-center bg-canvas px-6"
       >
         <div className="flex flex-col items-center gap-4">
+          <h1 className="sr-only">BrainRats</h1>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo-icon.jpg"
             alt=""
+            width={64}
+            height={64}
+            decoding="async"
             className="h-16 w-16 rounded-2xl object-cover shadow-raised"
           />
           <div className="card flex items-center gap-3 px-5 py-3 text-sm font-medium text-ink-2">
