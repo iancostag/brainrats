@@ -1,7 +1,0 @@
-{
-  "files": ["src/app/layout.tsx"],
-  "exclude": ["public/offline.html"],
-  "insertBefore": "</body>",
-  "commentSyntax": "jsx",
-  "cspChecked": true
-}
