@@ -51,15 +51,15 @@
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Meu Progresso",
-      "short_name": "Progresso",
-      "description": "Consultar histórico pesquisável e marcos de estudo",
+      "name": "Diário de Estudos",
+      "short_name": "Diário",
+      "description": "Consultar histórico pesquisável, constância e estante de livros",
       "url": "/?tab=progress",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Sincronizar GitHub",
-      "short_name": "Sync",
+      "name": "Conectar Integrações",
+      "short_name": "Conectar",
       "description": "Importar commits do GitHub e submissões do LeetCode",
       "url": "/?tab=integrations",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]

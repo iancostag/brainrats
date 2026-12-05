@@ -1,12 +1,14 @@
 "use client";
 
-import { CloudUpload, Download, Share, Smartphone, WifiOff, X } from "lucide-react";
+import { CloudUpload, Download, Share, Smartphone, Trash2, WifiOff, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
   flushOfflineQueue,
   getOfflineQueue,
+  removeOfflineCheckin,
   subscribeOfflineQueue,
+  type QueuedCheckin,
 } from "@/lib/offline-queue";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -44,27 +46,37 @@ function isInstallDismissed(): boolean {
 
 export function PwaControls() {
   const [isOnline, setIsOnline] = useState(true);
-  const [queuedCount, setQueuedCount] = useState(0);
+  const [queue, setQueue] = useState<QueuedCheckin[]>([]);
   const [flushing, setFlushing] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [dismissed, setDismissed] = useState(true);
+  const [hasFab, setHasFab] = useState(false);
+
+  useEffect(() => {
+    const syncFab = () => {
+      setHasFab(document.documentElement.dataset.hasFab === "true");
+    };
+    syncFab();
+    window.addEventListener("brainrats:fab-visibility", syncFab);
+    return () => window.removeEventListener("brainrats:fab-visibility", syncFab);
+  }, []);
 
   useEffect(() => {
     setIsOnline(window.navigator.onLine);
-    setQueuedCount(getOfflineQueue().length);
+    setQueue(getOfflineQueue());
 
-    const syncQueueCount = () => setQueuedCount(getOfflineQueue().length);
-    const unsubQueue = subscribeOfflineQueue(syncQueueCount);
+    const syncQueue = () => setQueue(getOfflineQueue());
+    const unsubQueue = subscribeOfflineQueue(syncQueue);
 
     const handleOnline = () => {
       setIsOnline(true);
-      if (getOfflineQueue().length > 0) {
+      if (getOfflineQueue().some((item) => !item.permanent)) {
         setFlushing(true);
         void flushOfflineQueue().finally(() => {
           setFlushing(false);
-          setQueuedCount(getOfflineQueue().length);
+          setQueue(getOfflineQueue());
         });
       }
     };
@@ -134,13 +146,15 @@ export function PwaControls() {
   async function handleManualFlush() {
     setFlushing(true);
     try {
-      await flushOfflineQueue();
-      setQueuedCount(getOfflineQueue().length);
+      await flushOfflineQueue({ includePermanent: true });
+      setQueue(getOfflineQueue());
     } finally {
       setFlushing(false);
     }
   }
 
+  const queuedCount = queue.length;
+  const failedItem = queue.find((item) => item.permanent && item.lastError);
   const showInstallBanner = !dismissed && (deferredPrompt !== null || showIosHint);
 
   return (
@@ -149,9 +163,9 @@ export function PwaControls() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed left-0 right-0 top-0 z-50 border-b border-gold/40 bg-shell px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-xs font-medium text-amber-200"
+          className="relative z-40 border-b border-gold/40 bg-shell px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-xs font-medium text-amber-200 lg:pl-[5.5rem] xl:pl-64"
         >
-          <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 text-center">
+          <div className="mx-auto flex max-w-[76rem] flex-wrap items-center justify-center gap-2 text-center">
             <WifiOff className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
             <span>
               Sem conexão com a internet. Check-ins manuais serão salvos na fila local
@@ -163,25 +177,43 @@ export function PwaControls() {
 
       {isOnline && queuedCount > 0 && (
         <div
-          role="status"
-          aria-live="polite"
-          className="fixed left-0 right-0 top-0 z-50 border-b border-success/40 bg-shell px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-xs font-medium text-emerald-200"
+          role={failedItem ? "alert" : "status"}
+          aria-live={failedItem ? undefined : "polite"}
+          className={`relative z-40 border-b bg-shell px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-xs font-medium lg:pl-[5.5rem] xl:pl-64 ${
+            failedItem ? "border-red-500/40 text-red-200" : "border-success/40 text-emerald-200"
+          }`}
         >
-          <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 text-center">
-            <CloudUpload className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+          <div className="mx-auto flex max-w-[76rem] flex-wrap items-center justify-center gap-2.5 text-center">
+            <CloudUpload
+              className={`h-3.5 w-3.5 shrink-0 ${failedItem ? "text-red-300" : "text-success"}`}
+              aria-hidden="true"
+            />
             <span>
               {flushing
                 ? "Enviando check-ins salvos offline..."
-                : `${queuedCount} check-in(s) salvo(s) offline aguardando envio.`}
+                : failedItem
+                  ? `Falha ao enviar "${failedItem.payload.title}": ${failedItem.lastError}`
+                  : `${queuedCount} check-in(s) salvo(s) offline aguardando envio.`}
             </span>
             {!flushing && (
-              <button
-                type="button"
-                onClick={() => void handleManualFlush()}
-                className="rounded-md bg-accent px-2 py-0.5 text-[11px] font-bold text-white hover:bg-accent-hover"
-              >
-                Enviar agora
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleManualFlush()}
+                  className="inline-flex min-h-11 items-center rounded-lg bg-accent px-3 py-1 text-xs font-bold text-white hover:bg-accent-hover sm:min-h-8"
+                >
+                  {failedItem ? "Tentar novamente" : "Enviar agora"}
+                </button>
+                {failedItem && (
+                  <button
+                    type="button"
+                    onClick={() => removeOfflineCheckin(failedItem.id)}
+                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-white/10 sm:min-h-8"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" /> Descartar
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -190,13 +222,17 @@ export function PwaControls() {
       {showInstallBanner && (
         <aside
           aria-label="Instalar aplicativo BrainRats"
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 rounded-xl border border-shell-line bg-shell p-3.5 text-white shadow-raised md:bottom-5 md:left-auto md:right-5 md:w-96"
+          className={`fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 z-40 rounded-xl border border-shell-line bg-shell p-3.5 text-white shadow-raised lg:right-5 lg:bottom-5 lg:left-auto lg:w-96 ${
+            hasFab ? "right-20" : "right-3"
+          }`}
         >
           <div className="flex items-start gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/icon-192.png"
               alt="Ícone BrainRats"
+              width={40}
+              height={40}
               className="h-10 w-10 shrink-0 rounded-lg border border-shell-line object-cover"
             />
             <div className="min-w-0 flex-1">
@@ -206,7 +242,7 @@ export function PwaControls() {
                   <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
                     Abra em tela cheia direto da tela inicial para registrar estudos mais rápido.
                   </p>
-                  <div className="mt-2.5 flex items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       disabled={installing}
@@ -227,11 +263,11 @@ export function PwaControls() {
                 </>
               ) : (
                 <p className="mt-1 flex flex-wrap items-center gap-1 text-xs leading-relaxed text-slate-300">
-                  <Smartphone className="inline h-3.5 w-3.5 shrink-0 text-accent-soft" />
+                  <Smartphone className="inline h-3.5 w-3.5 shrink-0 text-accent-soft" aria-hidden="true" />
                   <span>
                     No Safari, toque em{" "}
                     <strong className="inline-flex items-center gap-1 font-semibold text-white">
-                      <Share className="h-3 w-3" /> Compartilhar
+                      <Share className="h-3 w-3" aria-hidden="true" /> Compartilhar
                     </strong>{" "}
                     e depois em{" "}
                     <strong className="font-semibold text-white">Adicionar à Tela de Início</strong>.
@@ -243,7 +279,7 @@ export function PwaControls() {
               type="button"
               onClick={handleDismiss}
               aria-label="Fechar aviso de instalação"
-              className="inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-md text-slate-300 hover:bg-shell-raised hover:text-white"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-shell-raised hover:text-white sm:min-h-9 sm:min-w-9"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

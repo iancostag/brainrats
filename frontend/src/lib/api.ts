@@ -325,6 +325,8 @@ export function setStoredToken(token: string): void {
 export function clearStoredToken(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  window.localStorage.removeItem("brainrats_offline_checkins_v1");
+  window.dispatchEvent(new Event("brainrats:offline-queue-changed"));
 }
 
 export class ApiError extends Error {
@@ -810,7 +812,7 @@ export async function downloadDiaryExport(format: "markdown" | "json" | "csv"): 
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function fetchGithubRepos(): Promise<GitHubRepoItem[]> {
