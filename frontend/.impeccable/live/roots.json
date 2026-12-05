@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "appRoot": "/home/fokse/Documents/brainrats/brainrats/frontend",
+  "repoRoot": "/home/fokse/Documents/brainrats/brainrats",
+  "contextRoot": "/home/fokse/Documents/brainrats/brainrats",
+  "sessionRoot": "/home/fokse/Documents/brainrats/brainrats/frontend/.impeccable/live",
+  "productPath": "/home/fokse/Documents/brainrats/brainrats/PRODUCT.md",
+  "designPath": "/home/fokse/Documents/brainrats/brainrats/DESIGN.md",
+  "resolvedFrom": "target:frontend/src/components/diary-tab.tsx"
+}
