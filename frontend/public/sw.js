@@ -1,5 +1,6 @@
-const CACHE_VERSION = "brainrats-shell-v3";
-const RUNTIME_CACHE = "brainrats-runtime-v3";
+const CACHE_VERSION = "brainrats-shell-v24";
+const RUNTIME_CACHE = "brainrats-runtime-v24";
+const MAX_RUNTIME_ENTRIES = 60;
 const SENSITIVE_QUERY_KEYS = ["token", "oauth_code", "code", "state"];
 const SHELL_ASSETS = [
   "/",
@@ -9,11 +10,33 @@ const SHELL_ASSETS = [
   "/icon-512.png",
   "/icon.svg",
   "/logo-icon.jpg",
-  "/logo-wordmark.png",
 ];
 
 function hasSensitiveParams(url) {
   return SENSITIVE_QUERY_KEYS.some((key) => url.searchParams.has(key));
+}
+
+async function matchFromCache(request) {
+  const runtime = await caches.open(RUNTIME_CACHE);
+  const runtimeHit = await runtime.match(request);
+  if (runtimeHit) return runtimeHit;
+  const shell = await caches.open(CACHE_VERSION);
+  return shell.match(request);
+}
+
+async function putInRuntimeCache(key, response) {
+  try {
+    const cache = await caches.open(RUNTIME_CACHE);
+    await cache.put(key, response);
+    const keys = await cache.keys();
+    if (keys.length > MAX_RUNTIME_ENTRIES) {
+      await Promise.all(
+        keys.slice(0, keys.length - MAX_RUNTIME_ENTRIES).map((oldKey) => cache.delete(oldKey)),
+      );
+    }
+  } catch {
+    // Ignora falhas de cota do Cache Storage.
+  }
 }
 
 self.addEventListener("install", (event) => {
@@ -90,15 +113,15 @@ async function networkFirstNavigation(request, url) {
     if (response && response.ok && !hasSensitiveParams(url)) {
       const copy = response.clone();
       const cacheKey = new Request(url.pathname);
-      caches.open(RUNTIME_CACHE).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+      void putInRuntimeCache(cacheKey, copy);
     }
     return response;
   } catch {
-    const cachedExact = await caches.match(url.pathname);
+    const cachedExact = await matchFromCache(url.pathname);
     if (cachedExact) return cachedExact;
-    const cachedRoot = await caches.match("/");
+    const cachedRoot = await matchFromCache("/");
     if (cachedRoot) return cachedRoot;
-    const offlinePage = await caches.match("/offline.html");
+    const offlinePage = await matchFromCache("/offline.html");
     if (offlinePage) return offlinePage;
     return new Response("Offline", {
       status: 503,
@@ -108,23 +131,31 @@ async function networkFirstNavigation(request, url) {
 }
 
 async function cacheFirstAsset(request) {
-  const cached = await caches.match(request);
-  if (cached) return cached;
-  const response = await fetch(request);
-  if (response && response.ok) {
-    const copy = response.clone();
-    caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+  const cached = await matchFromCache(request);
+  if (cached && cached.headers.get("cache-control")?.includes("immutable")) {
+    return cached;
   }
-  return response;
+  try {
+    const response = await fetch(request);
+    if (
+      response &&
+      response.ok &&
+      response.headers.get("cache-control")?.includes("immutable")
+    ) {
+      void putInRuntimeCache(request, response.clone());
+    }
+    return response;
+  } catch {
+    return cached || Response.error();
+  }
 }
 
 async function staleWhileRevalidate(request) {
-  const cached = await caches.match(request);
+  const cached = await matchFromCache(request);
   const networkPromise = fetch(request)
     .then((response) => {
       if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+        void putInRuntimeCache(request, response.clone());
       }
       return response;
     })
@@ -154,6 +185,7 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/icon") ||
     url.pathname.startsWith("/logo") ||
+    url.pathname.startsWith("/badges/") ||
     url.pathname === "/manifest.webmanifest"
   ) {
     event.respondWith(staleWhileRevalidate(request));
@@ -164,11 +196,10 @@ self.addEventListener("fetch", (event) => {
     fetch(request)
       .then((response) => {
         if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+          void putInRuntimeCache(request, response.clone());
         }
         return response;
       })
-      .catch(async () => (await caches.match(request)) || Response.error()),
+      .catch(async () => (await matchFromCache(request)) || Response.error()),
   );
 });

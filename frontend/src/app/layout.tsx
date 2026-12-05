@@ -14,13 +14,13 @@ const archivo = Archivo({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: ["400", "500", "700"],
   variable: "--font-mono",
   display: "swap",
 });
 
 // Define o tema antes da hidratação para evitar o flash de tema errado.
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("brainrats_theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("brainrats_theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute("content",t==="dark"?"#090D14":"#111827")}}catch(e){document.documentElement.dataset.theme="light"}})();`;
 
 export const metadata: Metadata = {
   title: "BrainRats — Estudos de Programação",

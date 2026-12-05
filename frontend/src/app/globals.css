@@ -10,6 +10,7 @@
   --color-canvas: var(--surface-canvas);
   --color-card: var(--surface-card);
   --color-well: var(--surface-well);
+  --color-hover: var(--surface-hover);
   --color-lane: var(--border-lane);
   --color-lane-soft: var(--border-lane-soft);
   --color-lane-strong: var(--border-lane-strong);
@@ -27,13 +28,18 @@
   --color-accent-text: var(--accent-text);
   --color-accent-strong: var(--accent-strong);
   --color-success-text: var(--success-text);
+  --color-grape: var(--grape);
+  --color-grape-text: var(--grape-text);
+  --color-gold-text: var(--gold-text);
+  --color-heatmap-empty: var(--heatmap-empty);
+  --color-heatmap-empty-border: var(--heatmap-empty-border);
 
   --shadow-card: var(--shadow-card-value);
   --shadow-raised: var(--shadow-raised-value);
 }
 
 @theme {
-  /* Casca navy: sidebar, hero, placar. Escura nos dois temas. */
+  /* Casca navy: navegação e hero do desafio. Escura nos dois temas. */
   --color-shell: #111827;
   --color-shell-raised: #1b2333;
   --color-shell-active: #252f42;
@@ -41,17 +47,17 @@
 
   /*
    * Laranja BrainRats.
-   * accent (#D23F10) leva texto branco com contraste 4.7:1 (botões, aba ativa).
-   * accent-bright (#F4511E) é a cor de marca para brilhos, ícones e números grandes.
+   * accent (#D23F10) leva texto branco com contraste 4.71:1 (botões, aba ativa).
+   * accent-bright (#F4511E) é a cor de marca para brilhos, ícones e foco.
    */
   --color-accent: #d23f10;
-  --color-accent-hover: #b8360c;
+  --color-accent-hover: #a62f09;
   --color-accent-bright: #f4511e;
   --color-accent-soft: #ff8a65;
 
-  /* Gamificação: roxo para marcos, verde para meta cumprida, dourado para troféus. */
-  --color-grape: #7c3aed;
+  /* Gamificação base. */
   --color-grape-soft: #a78bfa;
+  --color-grape-tint: #ddd6fe;
   --color-success: #10b981;
   --color-gold: #fbbf24;
 
@@ -63,23 +69,29 @@
   --surface-canvas: #fff5ec;
   --surface-card: #ffffff;
   --surface-well: #fffaf5;
+  --surface-hover: #f2e5d7;
   --border-lane: #dfcfbf;
   --border-lane-soft: #e8dbcd;
-  --border-lane-strong: #cbb8a3;
+  --border-lane-strong: #b8a28c;
   --ink-primary: #111827;
   --ink-strong: #111827;
   --ink-label: #1f2937;
   --ink-3: #374151;
   --ink-secondary: #4b5563;
   --ink-muted: #6b6560;
-  --ink-faint: #a8a29e;
+  --ink-faint: #6e6863;
   --action: #111827;
-  --action-hover: #1f2937;
+  --action-hover: #334155;
   --rest: #e7e5e4;
   --link: #2563eb;
   --accent-text: #c2410c;
   --accent-strong: #a8360a;
   --success-text: #047857;
+  --grape: #7c3aed;
+  --grape-text: #6d28d9;
+  --gold-text: #b45309;
+  --heatmap-empty: transparent;
+  --heatmap-empty-border: #9d8873;
   --shadow-card-value: 0 1px 2px rgb(17 24 39 / 0.04), 0 8px 24px -14px rgb(120 53 15 / 0.18);
   --shadow-raised-value: 0 12px 32px -12px rgb(17 24 39 / 0.28);
   --scrollbar-track: #f4e8dc;
@@ -89,33 +101,40 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-canvas: #0b1018;
-  --surface-card: #141b27;
-  --surface-well: #1a2332;
+  /* Escada clara de elevação: canvas (#090D14) < well (#101723) < shell (#111827) < card (#172030). */
+  --surface-canvas: #090d14;
+  --surface-card: #172030;
+  --surface-well: #101723;
+  --surface-hover: #243146;
   --border-lane: #2a3547;
   --border-lane-soft: #212b3b;
-  --border-lane-strong: #3a4760;
+  --border-lane-strong: #526582;
   --ink-primary: #e7eaf0;
   --ink-strong: #f3f4f7;
   --ink-label: #d5dbe6;
   --ink-3: #bcc6d6;
   --ink-secondary: #a3afc2;
   --ink-muted: #8e9bb0;
-  --ink-faint: #64748b;
+  --ink-faint: #8592a6;
   --action: #2e3d55;
-  --action-hover: #3a4b68;
+  --action-hover: #3f5373;
   --rest: #2b384c;
   --link: #7aa7ff;
   --accent-text: #ff8a65;
   --accent-strong: #ff9a7a;
   --success-text: #34d399;
+  --grape: #a78bfa;
+  --grape-text: #c4b5fd;
+  --gold-text: #fbbf24;
+  --heatmap-empty: #101723;
+  --heatmap-empty-border: #475569;
   --shadow-card-value: 0 0 0 0 transparent;
   --shadow-raised-value: 0 12px 32px -12px rgb(0 0 0 / 0.6);
   --scrollbar-track: #0f1722;
   --scrollbar-thumb: #3b4a62;
   --scrollbar-thumb-hover: #52627d;
 
-  /* Paleta de estados e categorias invertida: fundos escuros, texto claro. */
+  /* Paleta de estados (erro, aviso de moderação e sucesso) invertida para o tema escuro. */
   --color-red-50: #2a1418;
   --color-red-100: #3b1a1f;
   --color-red-600: #f87171;
@@ -135,24 +154,6 @@
   --color-emerald-800: #6ee7b7;
   --color-emerald-900: #a7f3d0;
   --color-emerald-950: #d1fae5;
-  --color-blue-50: #0f1f3a;
-  --color-blue-100: #14294d;
-  --color-blue-700: #60a5fa;
-  --color-blue-800: #93c5fd;
-  --color-blue-900: #bfdbfe;
-  --color-blue-950: #dbeafe;
-  --color-violet-50: #1e1838;
-  --color-violet-100: #2a2150;
-  --color-violet-700: #a78bfa;
-  --color-violet-800: #c4b5fd;
-  --color-violet-900: #ddd6fe;
-  --color-violet-950: #ede9fe;
-  --color-teal-50: #0e2a2a;
-  --color-teal-100: #123838;
-  --color-teal-700: #2dd4bf;
-  --color-teal-800: #5eead4;
-  --color-teal-900: #99f6e4;
-  --color-teal-950: #ccfbf1;
 }
 
 /* Números de placar: Archivo condensada e pesada, algarismos tabulares. */
@@ -181,8 +182,9 @@
     @apply rounded-[var(--radius-card)] border border-lane-soft bg-card shadow-card;
   }
 
-  .card-dark {
-    @apply rounded-[var(--radius-card)] bg-shell text-white ring-1 ring-white/5;
+  /* Sub-bloco interno dentro de .card com borda sutil (sem sombra). */
+  .well {
+    @apply rounded-xl border border-lane-soft bg-well;
   }
 
   .eyebrow {
@@ -194,7 +196,7 @@
   }
 
   .btn {
-    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-sm font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out sm:whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn:not(:disabled):active {
@@ -202,28 +204,45 @@
   }
 
   .btn-sm {
-    @apply min-h-9 gap-1.5 rounded-lg px-3 text-xs;
+    @apply min-h-11 gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:min-h-9;
   }
 
   .btn-primary {
-    @apply bg-accent text-white shadow-[0_8px_18px_-8px_rgb(210_63_16/0.6)] hover:bg-accent-hover;
+    @apply bg-accent text-white hover:bg-accent-hover hover:ring-2 hover:ring-accent-bright/40;
   }
 
   .btn-dark {
-    @apply bg-action text-white hover:bg-action-hover;
+    @apply bg-action text-white hover:bg-action-hover hover:ring-2 hover:ring-lane-strong/40;
   }
 
   .btn-secondary {
-    @apply border border-lane bg-card text-ink-strong hover:border-lane-strong hover:bg-well;
+    @apply border border-lane bg-card text-ink-strong hover:border-lane-strong hover:bg-hover;
   }
 
   .btn-ghost {
-    @apply text-ink-2 hover:bg-well hover:text-ink-strong;
+    @apply text-ink-2 hover:bg-hover hover:text-ink-strong;
   }
 
-  /* Botões sobre superfícies navy (hero, placar, sidebar). */
+  .btn-danger {
+    @apply bg-red-700 text-white hover:bg-red-700/90;
+  }
+
+  .btn-warning {
+    @apply bg-amber-700 text-white hover:bg-amber-700/90 dark:text-shell;
+  }
+
+  .btn-danger-outline {
+    @apply border border-lane bg-card text-red-800 hover:border-red-600/40 hover:bg-red-50;
+  }
+
+  /* Superfície semântica de sucesso/conectado/ativo. */
+  .pill-success {
+    @apply border border-emerald-700/25 bg-emerald-50 text-emerald-900;
+  }
+
+  /* Botões sobre superfícies navy (sidebar, banners). */
   .btn-shell {
-    @apply border border-white/10 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10;
+    @apply border border-white/15 bg-white/5 text-slate-100 hover:border-white/35 hover:bg-white/15;
   }
 
   .field {
@@ -241,6 +260,133 @@
 
   .segmented-item {
     @apply min-h-9 rounded-lg px-3 text-xs font-bold transition-colors;
+  }
+
+  /* Hero do desafio: topo branco com borda marcada nos blocos bento no claro; camadas escuras no dark mode. */
+  .challenge-hero-topbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border-lane);
+    background-color: var(--surface-card);
+    border-top-left-radius: var(--radius-card);
+    border-top-right-radius: var(--radius-card);
+
+    :root[data-theme="dark"] & {
+      border-bottom-color: var(--border-lane-soft);
+      background-color: var(--surface-well);
+    }
+  }
+
+  .challenge-hero-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+  }
+
+  .challenge-hero-presence {
+    padding: 0 1rem 0.875rem;
+  }
+
+  .challenge-hero-bento .well,
+  .challenge-hero-presence .well {
+    background-color: var(--surface-card);
+    border-color: var(--border-lane-strong);
+
+    :root[data-theme="dark"] & {
+      background-color: var(--surface-well);
+      border-color: var(--border-lane-soft);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .challenge-hero-topbar {
+      gap: 0.875rem;
+      padding: 1rem 1.5rem;
+    }
+
+    .challenge-hero-bento {
+      gap: 0.875rem;
+      padding: 1rem 1.5rem;
+    }
+
+    .challenge-hero-presence {
+      padding: 0 1.5rem 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .challenge-hero-bento {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: stretch;
+    }
+  }
+
+  /* Diário: bento superior (resumo unificado + filtros à esquerda, mapa de constância à direita). */
+  .diary-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .diary-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .diary-bento-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  .diary-summary-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .diary-summary-cats {
+    grid-column: 1 / -1;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--border-lane-soft);
+  }
+
+  .diary-heatmap-slot > section,
+  .diary-heatmap-slot > [role="status"] {
+    height: 100%;
+  }
+
+  .diary-heatmap-slot > section {
+    justify-content: space-between;
+  }
+
+  @media (min-width: 640px) {
+    .diary-summary-card {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      align-items: center;
+      padding: 1.25rem;
+    }
+
+    .diary-summary-cats {
+      grid-column: auto;
+      padding-top: 0;
+      padding-left: 1rem;
+      border-top: 0;
+      border-left: 1px solid var(--border-lane-soft);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .diary-bento {
+      grid-template-columns: minmax(0, 1.35fr) minmax(26.5rem, 29rem);
+      align-items: stretch;
+    }
   }
 }
 
@@ -290,13 +436,11 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
-/* Campos já trocam a borda no foco; o contorno vira um halo colado à borda. */
 .field:focus-visible {
   outline: 3px solid rgb(244 81 30 / 0.28);
   outline-offset: 0;
 }
 
-/* Entrada de cartões e feedback de publicação: um único gesto, curva exponencial. */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -310,30 +454,28 @@ summary:focus-visible {
 
 @keyframes stamp {
   0% {
-    transform: scale(0.6);
     opacity: 0;
+    transform: scale(0.86);
   }
-  60% {
-    transform: scale(1.08);
+  65% {
     opacity: 1;
+    transform: scale(1.05);
   }
   100% {
     transform: scale(1);
   }
 }
 
-/* Chama da ofensiva: oscilação curta para indicar que ela está viva. */
 @keyframes flicker {
   0%,
   100% {
-    transform: scale(1) rotate(0deg);
+    transform: scale(1) rotate(-2deg);
   }
   50% {
     transform: scale(1.08) rotate(-3deg);
   }
 }
 
-/* Detalhes recolhíveis: abre de cima para baixo sem animar altura. */
 @keyframes reveal {
   from {
     opacity: 0;
@@ -362,53 +504,39 @@ summary:focus-visible {
   animation: reveal 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Esqueleto de carregamento. */
-@keyframes shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.skeleton {
-  background-image: linear-gradient(
-    90deg,
-    var(--border-lane-soft) 25%,
-    var(--surface-well) 50%,
-    var(--border-lane-soft) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
-  border-radius: 0.75rem;
-}
-
-/* Movimento reduzido: mantém a mudança de estado, remove deslocamento, giro e oscilação. */
+/* Movimento reduzido: preserva spinners funcionais (.animate-spin) e remove deslocamentos/oscilações. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-rise-in,
+  .animate-stamp,
+  .animate-flicker,
+  .animate-reveal {
+    animation: none !important;
   }
 
   .btn:not(:disabled):active {
     transform: none;
   }
-
-  .skeleton {
-    animation: none;
-  }
 }
 
-/* Faixas com rolagem horizontal no celular: a borda cortada já indica que há mais. */
+/* Faixas com rolagem horizontal: oculta barra nativa mantendo pista visual de continuação via fade. */
 .no-scrollbar {
   scrollbar-width: none;
 }
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@utility scroll-fade-x {
+  mask-image: linear-gradient(to right, black 0%, black calc(100% - 20px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - 20px), transparent 100%);
+}
+
+@utility no-scroll-fade {
+  mask-image: none;
+  -webkit-mask-image: none;
 }

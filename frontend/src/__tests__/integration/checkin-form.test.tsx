@@ -116,4 +116,30 @@ describe("CheckinForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("O teto diário foi atingido.");
     expect(screen.getByLabelText("Título da tarefa")).toHaveValue("Continuar projeto");
   });
+
+  it("stamps unlocked badge pills inside the publish confirmation notice", async () => {
+    const user = userEvent.setup();
+    vi.mocked(createCheckin).mockResolvedValueOnce(
+      createdCheckinFixture({
+        newly_unlocked_badges: ["first_checkin", "streak_7"],
+      }),
+    );
+
+    render(
+      <CheckinForm
+        challengeId="challenge-1"
+        scoringMode="points"
+        categoryConfigs={configs}
+        otherChallengesCount={0}
+        onCreated={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("Título da tarefa"), "Resolver desafio");
+    await user.click(screen.getByRole("button", { name: "Publicar" }));
+
+    const badgeList = await screen.findByRole("list", { name: "Conquistas desbloqueadas" });
+    expect(badgeList).toHaveTextContent("Primeiro passo");
+    expect(badgeList).toHaveTextContent("7 dias seguidos");
+  });
 });

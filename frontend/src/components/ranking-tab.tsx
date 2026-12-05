@@ -22,7 +22,7 @@ interface RankingTabProps {
   onOpenProfile?: (username: string) => void;
 }
 
-/** Ranking completo do desafio ativo: pódio (3+ atletas), lista inteira e regras de pontuação. */
+/** Ranking completo do desafio ativo: pódio (3+ participantes), lista inteira e regras de pontuação. */
 export function RankingTab({
   detail,
   challenges,
@@ -54,7 +54,7 @@ export function RankingTab({
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           {hasPodium && (
             <section aria-label="Pódio" className="card px-4 pt-8 sm:px-8">

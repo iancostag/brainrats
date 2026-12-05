@@ -25,56 +25,60 @@ export interface CategoryMeta {
   barClass: string;
 }
 
+const NEUTRAL_TILE = "bg-well text-ink-3";
+const NEUTRAL_CHIP = "border-lane bg-card text-ink-3";
+const NEUTRAL_CHIP_ACTIVE = "border-ink-strong bg-ink-strong text-canvas";
+
 export const CATEGORY_META: Record<CategorySlug, CategoryMeta> = {
   leetcode: {
     slug: "leetcode",
     label: "LeetCode",
     shortLabel: "LeetCode",
     icon: Code2,
-    tileClass: "bg-amber-100 text-amber-800",
-    chipClass: "border-amber-600/35 bg-amber-50 text-amber-900",
-    chipActiveClass: "border-amber-700 bg-amber-100 text-amber-950 ring-1 ring-amber-700",
-    barClass: "bg-amber-700",
+    tileClass: NEUTRAL_TILE,
+    chipClass: NEUTRAL_CHIP,
+    chipActiveClass: NEUTRAL_CHIP_ACTIVE,
+    barClass: "bg-ink-strong",
   },
   project: {
     slug: "project",
     label: "Projeto",
     shortLabel: "Projeto",
     icon: GitBranch,
-    tileClass: "bg-emerald-100 text-emerald-800",
-    chipClass: "border-emerald-700/35 bg-emerald-50 text-emerald-900",
-    chipActiveClass: "border-emerald-700 bg-emerald-100 text-emerald-950 ring-1 ring-emerald-700",
-    barClass: "bg-emerald-700",
+    tileClass: NEUTRAL_TILE,
+    chipClass: NEUTRAL_CHIP,
+    chipActiveClass: NEUTRAL_CHIP_ACTIVE,
+    barClass: "bg-ink-3",
   },
   books: {
     slug: "books",
     label: "Livros",
     shortLabel: "Livros",
     icon: BookOpen,
-    tileClass: "bg-blue-100 text-blue-800",
-    chipClass: "border-blue-700/35 bg-blue-50 text-blue-900",
-    chipActiveClass: "border-blue-700 bg-blue-100 text-blue-950 ring-1 ring-blue-700",
-    barClass: "bg-blue-700",
+    tileClass: NEUTRAL_TILE,
+    chipClass: NEUTRAL_CHIP,
+    chipActiveClass: NEUTRAL_CHIP_ACTIVE,
+    barClass: "bg-ink-2",
   },
   esw: {
     slug: "esw",
     label: "ESW (Eng. de Software)",
     shortLabel: "ESW",
     icon: Layers,
-    tileClass: "bg-violet-100 text-violet-800",
-    chipClass: "border-violet-700/35 bg-violet-50 text-violet-900",
-    chipActiveClass: "border-violet-700 bg-violet-100 text-violet-950 ring-1 ring-violet-700",
-    barClass: "bg-violet-700",
+    tileClass: NEUTRAL_TILE,
+    chipClass: NEUTRAL_CHIP,
+    chipActiveClass: NEUTRAL_CHIP_ACTIVE,
+    barClass: "bg-ink-muted",
   },
   data: {
     slug: "data",
     label: "Dados",
     shortLabel: "Dados",
     icon: Database,
-    tileClass: "bg-teal-100 text-teal-800",
-    chipClass: "border-teal-700/35 bg-teal-50 text-teal-900",
-    chipActiveClass: "border-teal-700 bg-teal-100 text-teal-950 ring-1 ring-teal-700",
-    barClass: "bg-teal-700",
+    tileClass: NEUTRAL_TILE,
+    chipClass: NEUTRAL_CHIP,
+    chipActiveClass: NEUTRAL_CHIP_ACTIVE,
+    barClass: "bg-lane-strong",
   },
 };
 

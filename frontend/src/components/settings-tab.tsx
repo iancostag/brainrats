@@ -99,6 +99,22 @@ export function SettingsTab({
   const lcIntegration = user.integrations.find((i) => i.provider === "leetcode");
 
   useEffect(() => {
+    setDisplayName(user.display_name);
+    setBio(user.bio ?? "");
+    setAvatarUrl(user.avatar_url ?? "");
+    setIsPublic(Boolean(user.is_public_profile));
+    setNotifyStreak(Boolean(user.notify_streak_reminder));
+    setNotifySocial(user.notify_social ?? true);
+  }, [
+    user.avatar_url,
+    user.bio,
+    user.display_name,
+    user.is_public_profile,
+    user.notify_social,
+    user.notify_streak_reminder,
+  ]);
+
+  useEffect(() => {
     fetchAuthProviders()
       .then((p) => setGithubOAuthEnabled(p.github_oauth_enabled))
       .catch(() => {});
@@ -124,7 +140,7 @@ export function SettingsTab({
   }
 
   async function handleSelectBadgeAvatar(badgeKey: string) {
-    const nextUrl = `/badges/${badgeKey}.jpg`;
+    const nextUrl = `/badges/${badgeKey}.webp`;
     setAvatarBusy(true);
     setMessage(null);
     setError(null);
@@ -312,7 +328,7 @@ export function SettingsTab({
         description="Perfil, privacidade pública, senha, notificações push e sessão."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex flex-col gap-6">
           <form
             onSubmit={handleSave}
@@ -357,7 +373,7 @@ export function SettingsTab({
               </label>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-lane bg-well p-3.5">
+            <div className="well flex flex-col gap-3 rounded-2xl p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-bold text-ink-strong">Foto de perfil rápida</p>
@@ -385,19 +401,20 @@ export function SettingsTab({
               {badges.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {badges.map((badge) => {
-                    const badgePath = `/badges/${badge.badge_key}.jpg`;
-                    const selected = avatarUrl === badgePath;
+                    const badgePath = `/badges/${badge.badge_key}.webp`;
+                    const selected = avatarUrl === badgePath || avatarUrl === `/badges/${badge.badge_key}.jpg`;
                     return (
                       <button
                         key={badge.badge_key}
                         type="button"
                         disabled={avatarBusy}
                         onClick={() => handleSelectBadgeAvatar(badge.badge_key)}
-                        title={`Usar conquista "${badge.title}" como foto`}
-                        className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                        aria-pressed={selected}
+                        aria-label={`Usar conquista ${badge.title} como foto de perfil`}
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold transition sm:min-h-9 ${
                           selected
-                            ? "border-accent bg-accent/12 text-accent-text ring-1 ring-accent/30"
-                            : "border-lane bg-card text-ink-strong hover:border-grape/50"
+                            ? "border-accent bg-accent/12 text-accent-strong ring-1 ring-accent/30"
+                            : "border-lane bg-card text-ink-strong hover:border-accent/50"
                         }`}
                       >
                         <BadgeArtwork badgeKey={badge.badge_key} icon={badge.icon} size="sm" />
@@ -536,7 +553,7 @@ export function SettingsTab({
 
             {pushNotice && (
               <Notice
-                tone={pushNotice.ok ? "success" : "rest"}
+                tone={pushNotice.ok ? "success" : "error"}
                 onDismiss={() => setPushNotice(null)}
               >
                 {pushNotice.text}
@@ -577,7 +594,7 @@ export function SettingsTab({
                     </p>
                   </div>
                   {user.has_github_oauth && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-900 ring-1 ring-emerald-700/20">
+                    <span className="pill-success inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> OAuth
                     </span>
                   )}
@@ -600,7 +617,7 @@ export function SettingsTab({
                       type="button"
                       disabled={disconnecting === "github"}
                       onClick={() => void handleDisconnect("github")}
-                      className="btn btn-sm btn-secondary text-red-800 hover:border-red-600/40"
+                      className="btn btn-sm btn-danger-outline"
                     >
                       {disconnecting === "github" ? "Removendo..." : "Desconectar"}
                     </button>
@@ -611,7 +628,7 @@ export function SettingsTab({
               <div className="flex flex-col justify-between gap-3 rounded-2xl border border-lane bg-well p-3.5">
                 <div className="min-w-0">
                   <p className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-strong">
-                    <Code2 className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />{" "}
+                    <Code2 className="h-4 w-4 shrink-0 text-ink-2" aria-hidden="true" />{" "}
                     LeetCode
                   </p>
                   <p className="mt-1 truncate font-mono text-xs text-ink-2">
@@ -634,7 +651,7 @@ export function SettingsTab({
                       type="button"
                       disabled={disconnecting === "leetcode"}
                       onClick={() => void handleDisconnect("leetcode")}
-                      className="btn btn-sm btn-secondary text-red-800 hover:border-red-600/40"
+                      className="btn btn-sm btn-danger-outline"
                     >
                       {disconnecting === "leetcode" ? "Removendo..." : "Desconectar"}
                     </button>
@@ -662,7 +679,7 @@ export function SettingsTab({
             <div
               role="group"
               aria-label="Tema"
-              className="segmented grid-cols-2 bg-well ring-1 ring-lane-soft"
+              className="segmented well grid-cols-2"
             >
               {(
                 [
@@ -678,10 +695,10 @@ export function SettingsTab({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setTheme(opt.id)}
-                    className={`segmented-item inline-flex items-center justify-center gap-1.5 ${
+                    className={`segmented-item inline-flex min-h-11 items-center justify-center gap-1.5 sm:min-h-9 ${
                       active
-                        ? "bg-card text-ink-strong shadow-card ring-1 ring-lane"
-                        : "text-ink-2 hover:text-ink-strong"
+                        ? "bg-ink-strong text-canvas shadow-card"
+                        : "text-ink-2 hover:bg-hover hover:text-ink-strong"
                     }`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -746,7 +763,7 @@ export function SettingsTab({
               <button
                 type="button"
                 onClick={onLogout}
-                className="btn btn-sm btn-secondary text-red-800 hover:border-red-600/40 hover:bg-red-50"
+                className="btn btn-sm btn-danger-outline"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" /> Sair da conta
               </button>
@@ -764,7 +781,7 @@ export function SettingsTab({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteAccount(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-800 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-xs font-semibold text-red-800 hover:underline sm:min-h-9"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Excluir minha conta
                   permanentemente
@@ -772,7 +789,7 @@ export function SettingsTab({
               ) : (
                 <div className="flex flex-col gap-2 rounded-xl border border-red-600/30 bg-red-50 p-3 text-xs text-red-950">
                   <p className="flex items-start gap-1.5 font-semibold">
-                    <ShieldAlert className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+                    <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
                     Esta ação apaga sua conta, integrações e histórico de forma irreversível.
                   </p>
                   <div className="flex gap-2">
@@ -780,7 +797,7 @@ export function SettingsTab({
                       type="button"
                       disabled={deletingAccount}
                       onClick={() => void handleDeleteAccount()}
-                      className="btn btn-sm bg-red-700 text-white hover:bg-red-700/90"
+                      className="btn btn-sm btn-danger"
                     >
                       {deletingAccount ? "Excluindo..." : "Sim, excluir conta"}
                     </button>

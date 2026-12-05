@@ -1,21 +1,355 @@
 {
-  "version": 1,
-  "name": "BrainRats — Placar de Pista & Treino",
-  "direction": {
-    "seed": "seed:a831a115e8dac09f",
-    "surface": "frontend/src/app/page.tsx",
-    "mode": "operate"
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T23:40:00-03:00",
+  "title": "Design System: BrainRats",
+  "extensions": {
+    "colorMeta": {
+      "accent-orange": {
+        "role": "primary",
+        "displayName": "Laranja de Ação",
+        "canonical": "#d23f10",
+        "tonalRamp": [
+          "#2d0c04",
+          "#521707",
+          "#7d230a",
+          "#a62f09",
+          "#d23f10",
+          "#f4511e",
+          "#ff8a65",
+          "#ffe0d4"
+        ]
+      },
+      "brand-orange": {
+        "role": "primary",
+        "displayName": "Laranja Chama",
+        "canonical": "#f4511e",
+        "tonalRamp": [
+          "#2b0c04",
+          "#541808",
+          "#80260d",
+          "#b03513",
+          "#f4511e",
+          "#ff784e",
+          "#ffaa8f",
+          "#ffe6de"
+        ]
+      },
+      "shell-navy": {
+        "role": "neutral",
+        "displayName": "Casca Navy",
+        "canonical": "#111827",
+        "tonalRamp": [
+          "#090d14",
+          "#111827",
+          "#1b2333",
+          "#252f42",
+          "#2c3649",
+          "#4b5563",
+          "#94a3b8",
+          "#e7eaf0"
+        ]
+      },
+      "canvas-cream": {
+        "role": "neutral",
+        "displayName": "Creme Quente",
+        "canonical": "#fff5ec",
+        "tonalRamp": [
+          "#3c2f24",
+          "#6e6863",
+          "#9d8873",
+          "#b8a28c",
+          "#dfcfbf",
+          "#f2e5d7",
+          "#fff5ec",
+          "#ffffff"
+        ]
+      },
+      "card-paper": {
+        "role": "neutral",
+        "displayName": "Papel Elevado",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#111827",
+          "#374151",
+          "#6b6560",
+          "#b8a28c",
+          "#dfcfbf",
+          "#e8dbcd",
+          "#fffaf5",
+          "#ffffff"
+        ]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Ardósia Noturna",
+        "canonical": "#090d14",
+        "tonalRamp": [
+          "#090d14",
+          "#101723",
+          "#172030",
+          "#212b3b",
+          "#2a3547",
+          "#526582",
+          "#a3afc2",
+          "#e7eaf0"
+        ]
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "Verde Meta",
+        "canonical": "#10b981",
+        "tonalRamp": [
+          "#06241a",
+          "#044d35",
+          "#047857",
+          "#059669",
+          "#10b981",
+          "#34d399",
+          "#6ee7b7",
+          "#d1fae5"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Ouro Pódio",
+        "canonical": "#fbbf24",
+        "tonalRamp": [
+          "#2e1e04",
+          "#5c3a06",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fcd34d",
+          "#fef3c7"
+        ]
+      },
+      "grape": {
+        "role": "secondary",
+        "displayName": "Roxo Descanso",
+        "canonical": "#7c3aed",
+        "tonalRamp": [
+          "#1e0f3d",
+          "#3b1b75",
+          "#5b21b6",
+          "#6d28d9",
+          "#7c3aed",
+          "#a78bfa",
+          "#c4b5fd",
+          "#ede9fe"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Títulos principais de desafio (#hero-title) e cabeçalhos de página."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de seção (.section-title) em formulários, feed e placares."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Rótulos de botões primários, itens de navegação e cabeçalhos compactos."
+      },
+      "score": {
+        "displayName": "Placar Condensado",
+        "purpose": "Numerais comparáveis de destaque com largura 72% e algarismos tabulares."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Descrições de check-ins, comentários, avisos e campos de entrada."
+      },
+      "label": {
+        "displayName": "Rótulo Técnico",
+        "purpose": "Eyebrows, códigos de convite, @usernames e fusos horários em JetBrains Mono."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-light",
+        "value": "0 1px 2px rgb(17 24 39 / 0.04), 0 8px 24px -14px rgb(120 53 15 / 0.18)",
+        "purpose": "Elevação padrão de .card no tema claro (desativada no tema escuro)."
+      },
+      {
+        "name": "raised-light",
+        "value": "0 12px 32px -12px rgb(17 24 39 / 0.28)",
+        "purpose": "Destaque estrutural para o ChallengeHero e menus no tema claro."
+      },
+      {
+        "name": "raised-dark",
+        "value": "0 12px 32px -12px rgb(0 0 0 / 0.6)",
+        "purpose": "Destaque estrutural para o ChallengeHero e menus no tema escuro."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px #f4511e",
+        "purpose": "Anel de foco visível por teclado em botões, links e controles."
+      },
+      {
+        "name": "field-focus",
+        "value": "0 0 0 3px rgb(244 81 30 / 0.28)",
+        "purpose": "Halo de foco em inputs e caixas de texto (.field)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Curva padrão de entrada para badges, carimbo de pontos e revelação de painéis."
+      },
+      {
+        "name": "rise-in",
+        "value": "280ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "purpose": "Aparição curta de badges de ganho (+pts) e avisos inline."
+      },
+      {
+        "name": "stamp",
+        "value": "360ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "purpose": "Carimbo de escala ao atualizar o placar do dia ou a ofensiva."
+      },
+      {
+        "name": "flicker",
+        "value": "1.8s ease-in-out infinite",
+        "purpose": "Oscilação sutil do ícone de chama quando há ofensiva ativa."
+      },
+      {
+        "name": "button-press",
+        "value": "150ms ease-out",
+        "purpose": "Transição de cor, borda e scale(0.98) ao pressionar botões."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
   },
-  "focusRing": "2px solid #d94e28",
-  "selection": {
-    "background": "rgba(217, 78, 40, 0.2)",
-    "color": "#0f1722"
-  },
-  "categoryLanes": {
-    "leetcode": { "bg": "#fffbeb", "border": "#d97706", "text": "#78350f" },
-    "project": { "bg": "#f0fdf4", "border": "#15803d", "text": "#14532d" },
-    "books": { "bg": "#eff6ff", "border": "#1d4ed8", "text": "#1e3a8a" },
-    "esw": { "bg": "#f5f3ff", "border": "#6d28d9", "text": "#4c1d95" },
-    "data": { "bg": "#f0fdfa", "border": "#0f766e", "text": "#134e4a" }
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da tela (Publicar check-in, Entrar, Salvar).",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Publicar estudo</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: none; border-radius: 12px; background: var(--color-accent, #d23f10); color: #ffffff; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: background-color 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out; } .ds-btn-primary:hover { background: var(--color-accent-hover, #a62f09); box-shadow: 0 0 0 2px rgb(244 81 30 / 0.4); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-accent-bright, #f4511e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação de apoio sobre card ou barra do Hero (Convidar, Sincronizar, Descansar).",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/></svg>Convidar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border-lane, #dfcfbf); border-radius: 8px; background: var(--surface-card, #ffffff); color: var(--ink-strong, #111827); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out; } .ds-btn-secondary:hover { background: var(--surface-hover, #f2e5d7); border-color: var(--border-lane-strong, #b8a28c); } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-accent-bright, #f4511e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo padrão de formulário sobre superfície well com elevação para card no foco.",
+      "html": "<label class=\"ds-field-label\"><span>Título do estudo</span><input type=\"text\" class=\"ds-field\" placeholder=\"Ex.: Binary Tree Level Order Traversal\" /></label>",
+      "css": ".ds-field-label { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; color: var(--ink-3, #374151); } .ds-field { min-height: 44px; width: 100%; border-radius: 12px; border: 1px solid var(--border-lane, #dfcfbf); background: var(--surface-well, #fffaf5); padding: 8px 14px; font-family: inherit; font-size: 0.875rem; color: var(--ink-strong, #111827); transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; } .ds-field::placeholder { color: var(--ink-muted, #6b6560); } .ds-field:hover { border-color: var(--border-lane-strong, #b8a28c); } .ds-field:focus { outline: none; border-color: var(--color-accent-bright, #f4511e); background: var(--surface-card, #ffffff); box-shadow: 0 0 0 3px rgb(244 81 30 / 0.28); }"
+    },
+    {
+      "name": "Category Chip (Active)",
+      "kind": "chip",
+      "refersTo": "chip-category-active",
+      "description": "Frente de estudo selecionada em filtros e check-in, com inversão neutra e ícone Check.",
+      "html": "<button type=\"button\" class=\"ds-chip-active\" aria-pressed=\"true\"><span class=\"ds-chip-icon\" aria-hidden=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></span>LeetCode</button>",
+      "css": ".ds-chip-active { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 12px 2px 2px; border: 1px solid var(--ink-strong, #111827); border-radius: 9999px; background: var(--ink-strong, #111827); color: var(--surface-canvas, #fff5ec); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: opacity 150ms ease; } .ds-chip-active .ds-chip-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9999px; background: rgb(255 245 236 / 0.15); color: var(--surface-canvas, #fff5ec); } .ds-chip-active:focus-visible { outline: 2px solid var(--color-accent-bright, #f4511e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Category Chip (Idle)",
+      "kind": "chip",
+      "refersTo": "chip-category",
+      "description": "Frente de estudo em repouso: superfície neutra compartilhada com ícone específico.",
+      "html": "<button type=\"button\" class=\"ds-chip-idle\" aria-pressed=\"false\"><span class=\"ds-chip-idle-icon\" aria-hidden=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"16 18 22 12 16 6\"/><polyline points=\"8 6 2 12 8 18\"/></svg></span>LeetCode</button>",
+      "css": ".ds-chip-idle { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 12px 2px 2px; border: 1px solid var(--border-lane-soft, #e8dbcd); border-radius: 9999px; background: var(--surface-well, #fffaf5); color: var(--ink-3, #374151); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: border-color 150ms ease, color 150ms ease; } .ds-chip-idle-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9999px; background: var(--surface-card, #ffffff); color: var(--ink-strong, #111827); border: 1px solid var(--border-lane-soft, #e8dbcd); } .ds-chip-idle:hover { border-color: var(--border-lane-strong, #b8a28c); color: var(--ink-strong, #111827); } .ds-chip-idle:focus-visible { outline: 2px solid var(--color-accent-bright, #f4511e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Surface Card & Well",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Container principal em papel com poço interno recuado para métricas e sub-blocos.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-well\"><span class=\"ds-eyebrow\">Meta de hoje</span><p class=\"ds-score\">40/100 pts</p></div></div>",
+      "css": ".ds-card { border-radius: 20px; border: 1px solid var(--border-lane-soft, #e8dbcd); background: var(--surface-card, #ffffff); padding: 16px; box-shadow: var(--shadow-card-value, 0 1px 2px rgb(17 24 39 / 0.04), 0 8px 24px -14px rgb(120 53 15 / 0.18)); } .ds-well { border-radius: 12px; border: 1px solid var(--border-lane-soft, #e8dbcd); background: var(--surface-well, #fffaf5); padding: 14px; } .ds-eyebrow { display: block; font-family: var(--font-mono, JetBrains Mono, monospace); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-secondary, #4b5563); } .ds-score { margin: 4px 0 0; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 1.75rem; font-weight: 800; line-height: 1; font-stretch: 72%; font-variant-numeric: tabular-nums; color: var(--ink-strong, #111827); }"
+    },
+    {
+      "name": "Shell Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Item da barra lateral navy em estado ativo e estado padrão.",
+      "html": "<nav class=\"ds-shell-nav\"><button type=\"button\" class=\"ds-nav-btn ds-nav-active\" aria-current=\"page\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Início</button><button type=\"button\" class=\"ds-nav-btn\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg>Diário</button></nav>",
+      "css": ".ds-shell-nav { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; background: var(--color-shell, #111827); width: 220px; } .ds-nav-btn { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; border: none; border-radius: 12px; background: transparent; color: #cbd5e1; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; cursor: pointer; text-align: left; transition: background-color 150ms ease, color 150ms ease; } .ds-nav-btn:hover { background: var(--color-shell-raised, #1b2333); color: #ffffff; } .ds-nav-active { background: var(--color-accent, #d23f10); color: #ffffff; } .ds-nav-active:hover { background: var(--color-accent, #d23f10); } .ds-nav-btn:focus-visible { outline: 2px solid var(--color-accent-bright, #f4511e); outline-offset: 2px; }"
+    },
+    {
+      "name": "ChallengeHero Bento",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Cabeçalho do desafio ativo com topo branco, barra de ações integrada e blocos bento com borda marcada.",
+      "html": "<section class=\"ds-hero\"><div class=\"ds-hero-top\"><div><span class=\"ds-hero-pill\">Desafio ativo</span><h2 class=\"ds-hero-title\">30 Dias de Código</h2></div><div class=\"ds-hero-actions\"><button type=\"button\" class=\"ds-hero-btn\">Convidar</button><button type=\"button\" class=\"ds-hero-btn\">Sincronizar</button></div></div><div class=\"ds-hero-bento\"><div class=\"ds-well\"><span class=\"ds-eyebrow\">Meta de hoje</span><p class=\"ds-score\">60/100 pts</p></div><div class=\"ds-well\"><span class=\"ds-eyebrow\">Ofensiva atual</span><p class=\"ds-score\">12 dias</p></div><div class=\"ds-well\"><span class=\"ds-eyebrow\">Sua semana</span><p class=\"ds-score\">5/5</p></div></div></section>",
+      "css": ".ds-hero { border-radius: 20px; border: 1px solid var(--border-lane, #dfcfbf); background: var(--surface-card, #ffffff); box-shadow: var(--shadow-raised-value, 0 12px 32px -12px rgb(17 24 39 / 0.28)); overflow: hidden; } .ds-hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--border-lane, #dfcfbf); background: var(--surface-card, #ffffff); } .ds-hero-pill { display: inline-block; padding: 2px 10px; border-radius: 9999px; border: 1px solid var(--border-lane-soft, #e8dbcd); background: var(--surface-well, #fffaf5); font-family: var(--font-mono, JetBrains Mono, monospace); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink-3, #374151); } .ds-hero-title { margin: 6px 0 0; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; color: var(--ink-strong, #111827); } .ds-hero-actions { display: flex; gap: 8px; } .ds-hero-btn { min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-lane, #dfcfbf); background: var(--surface-card, #ffffff); color: var(--ink-strong, #111827); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; cursor: pointer; } .ds-hero-btn:hover { background: var(--surface-hover, #f2e5d7); border-color: var(--border-lane-strong, #b8a28c); } .ds-hero-bento { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 14px; padding: 16px 24px; } .ds-well { border-radius: 12px; border: 1px solid var(--border-lane-strong, #b8a28c); background: var(--surface-card, #ffffff); padding: 14px; } .ds-eyebrow { display: block; font-family: var(--font-mono, JetBrains Mono, monospace); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-secondary, #4b5563); } .ds-score { margin: 4px 0 0; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 1.5rem; font-weight: 800; line-height: 1; font-stretch: 72%; font-variant-numeric: tabular-nums; color: var(--ink-strong, #111827); }"
+    },
+    {
+      "name": "Diário Bento",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Topo do Diário em 2 colunas: resumo unificado + filtros à esquerda e mapa de constância à direita.",
+      "html": "<div class=\"ds-diary-bento\"><div class=\"ds-diary-main\"><div class=\"ds-diary-summary\"><div class=\"ds-diary-kpi\"><span class=\"ds-eyebrow\">Registros</span><p class=\"ds-score\">18</p></div><div class=\"ds-diary-kpi\"><span class=\"ds-eyebrow\">Pts válidos</span><p class=\"ds-score\">240</p></div><div class=\"ds-diary-cats\"><span class=\"ds-eyebrow\">Por categoria</span><div class=\"ds-diary-bar\"><span></span></div></div></div><div class=\"ds-diary-filters\"><span class=\"ds-eyebrow\">Filtros do diário</span></div></div><div class=\"ds-diary-heatmap\"><span class=\"ds-eyebrow\">Constância (16 semanas)</span></div></div>",
+      "css": ".ds-diary-bento { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(26.5rem, 29rem); gap: 16px; align-items: stretch; } .ds-diary-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .ds-diary-summary { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 18px; border-radius: 20px; border: 1px solid var(--border-lane-soft, #e8dbcd); background: var(--surface-card, #ffffff); } .ds-diary-cats { padding-left: 16px; border-left: 1px solid var(--border-lane-soft, #e8dbcd); } .ds-diary-bar { margin-top: 8px; height: 10px; border-radius: 9999px; background: var(--surface-well, #fffaf5); overflow: hidden; } .ds-diary-bar > span { display: block; width: 65%; height: 100%; background: var(--color-accent, #d23f10); } .ds-diary-filters, .ds-diary-heatmap { padding: 18px; border-radius: 20px; border: 1px solid var(--border-lane-soft, #e8dbcd); background: var(--surface-card, #ffffff); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Placar de Acompanhamento & Treino",
+    "overview": "O sistema visual do BrainRats trata a constância de estudos em programação como um placar de acompanhamento limpo e legível à primeira vista: uma casca escura fixa ancora a navegação enquanto a área de trabalho alterna entre papel creme quente no tema claro e ardósia profunda no tema escuro, preservando contraste WCAG 2.1 AA em cada superfície. A hierarquia privilegia registro sem fricção acima da dobra tanto no navegador desktop quanto no PWA móvel — o cabeçalho do desafio traz ações rápidas integradas ao título, o formulário de check-in pede apenas frente e título com detalhes recolhidos por padrão, e o bento de métricas coloca meta diária, ofensiva e calendário semanal lado a lado sem caixas redundantes.\n\nAs superfícies seguem um tom direto, técnico e encorajador, rejeitando ornamentos ruidosos ou prova social fabricada: não há gradientes decorativos, listras de fundo, halos com `blur-*`, sombras coloridas nem categorias em arco-íris. Toda a copy visível e os rótulos permanecem em Português do Brasil (PT-BR), e a cor entra apenas onde carrega significado operacional — laranja para a ação principal e dias cumpridos, esmeralda para metas batidas e presença ao vivo, ouro para liderança e ofensiva, e roxo exclusivo para o mecanismo de *Rest Day*.",
+    "keyCharacteristics": [
+      "Casca fixa + área de trabalho adaptável: navegação lateral e barra móvel permanecem em navy profundo nos dois temas; cards, formulários, placar e Hero adaptam-se entre claro e escuro com suporte a `env(safe-area-inset-*)` no PWA.",
+      "Placar condensado tabular: numerais comparáveis de pontos, ofensiva, teto diário e tempo de foco usam `Archivo` condensada com algarismos tabulares, mantendo colunas e placares alinhados sob atualização dinâmica.",
+      "Cinco frentes 100% neutras: **LeetCode**, **Projeto**, **Livros**, **ESW** e **Dados** compartilham superfícies neutras diferenciadas por ícone fixo e rótulo em PT-BR, com inversão de alto contraste quando selecionadas.",
+      "Densidade operacional sem ruído: bordas nítidas de 1px separam papel (`.card`) de poços internos (`.well`), evitando aninhamento excessivo e mantendo leitura e envio rápidos em desktop e celular."
+    ],
+    "rules": [
+      {
+        "name": "The Grape-Only-Rest Rule",
+        "body": "O tom `grape` pertence exclusivamente a estados e ações de *Rest Day*; conquistas, tags de revisão espaçada e categorias de estudo nunca usam roxo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral-Lane Rule",
+        "body": "As cinco categorias de estudo (**LeetCode**, **Projeto**, **Livros**, **ESW**, **Dados**) usam apenas superfícies neutras (`well`, `card`, `border-lane`) e trocam para inversão sólida (`ink-primary` sobre `canvas-cream` no claro; `dark-ink-strong` sobre `dark-canvas` no escuro) com ícone `Check` quando selecionadas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed-Score Rule",
+        "body": "A classe `.font-score` (`wdth: 72`, `tabular-nums`) aplica-se somente a numerais comparáveis de destaque; metadados e chips de `11px–12px` mantêm largura normal para preservar legibilidade.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal-Ladder Rule",
+        "body": "No tema escuro, nenhum `.card` usa sombra difusa para se destacar; a separação entre `dark-canvas`, `dark-well` e `dark-card` vem da progressão de luminância combinada a bordas de `1px`.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Single-Boundary Rule",
+        "body": "Sub-blocos `.well` dentro de `.card` usam borda sutil (`border-lane-soft`) sem sombra própria, nunca criando um terceiro nível de container com borda interna.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do mantenha contraste mínimo WCAG 2.1 AA (`>= 4.5:1` em texto normal, `>= 3.0:1` em texto grande, ícones informativos e bordas de controle) tanto em `:root` quanto em `[data-theme=\"dark\"]`.",
+      "Do use `.well` (`border-lane-soft` sem sombra) ou divisórias horizontais de `1px` para organizar sub-blocos dentro de `.card`.",
+      "Do reserve `grape` exclusivamente para *Rest Day*, laranja sólido para a ação primária de cada tela e chips neutros com ícone + rótulo em PT-BR para todas as categorias.",
+      "Do preserve feedback funcional de carregamento (`.animate-spin`, barras de progresso) ao remover animações de deslocamento em `prefers-reduced-motion: reduce`.",
+      "Do garanta áreas de toque confortáveis (`>= 44px` de altura nas ações principais móveis e `>= 24×24px` em controles secundários) e preserve `env(safe-area-inset-top)` / `env(safe-area-inset-bottom)` no shell."
+    ],
+    "donts": [
+      "Don't aninhe `.card` com borda e sombra dentro de outro `.card`, nem crie um 3º nível de borda interna.",
+      "Don't use gradientes decorativos, halos com `blur-*`, listras de fundo ou sombras coloridas em cards, navegação, Hero ou botões.",
+      "Don't aplique `.font-score` condensada em metadados ou chips pequenos (`11px–12px`) nem dependa apenas de `title` (hover) para exibir informações essenciais.",
+      "Don't deixe elementos interativos abaixo de `24×24px` (ou `44px` de altura nas ações principais móveis) nem oculte pistas visuais de rolagem horizontal em `.no-scrollbar`.",
+      "Don't exiba métricas de retenção, depoimentos ou números de uso fabricados em telas vazias ou de apresentação, respeitando a ausência declarada em `PRODUCT.md`."
+    ]
   }
 }

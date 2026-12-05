@@ -14,6 +14,7 @@ import {
   type AuthProviders,
   type User,
 } from "@/lib/api";
+import { DesktopMascot } from "@/components/desktop-mascot";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Notice } from "@/components/ui";
 
@@ -106,13 +107,10 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
   return (
     <div className="grid min-h-screen bg-canvas lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       {/* Painel da marca: navy com o mascote. No celular vira um cabeçalho compacto. */}
-      <section className="relative isolate overflow-hidden bg-shell px-6 pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))] text-white sm:px-10 lg:flex lg:flex-col lg:justify-between lg:py-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-accent-bright/30 blur-3xl" />
-          <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-grape/25 blur-3xl" />
-          <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0_22px,rgb(255_255_255/0.025)_22px_24px)]" />
-        </div>
-
+      <section
+        aria-labelledby="login-hero-title"
+        className="bg-shell px-6 pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))] text-white sm:px-10 lg:flex lg:flex-col lg:justify-between lg:py-10"
+      >
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2.5">
             <Image
@@ -130,20 +128,22 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
           <ThemeToggle tone="dark" className="lg:hidden" />
         </div>
 
-        <div className="mt-8 flex flex-col gap-6 lg:mt-0">
-          <Image
-            src="/mascot.png"
-            alt=""
-            width={480}
-            height={316}
-            priority
-            className="hidden w-64 -rotate-3 drop-shadow-[0_24px_40px_rgb(244_81_30/0.35)] lg:block xl:w-80"
-          />
-          <h1 className="max-w-xl text-3xl font-extrabold tracking-tight text-balance sm:text-5xl sm:leading-[1.05]">
+        <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:gap-4 lg:mt-0 lg:gap-5">
+          <div aria-hidden="true" className="hidden aspect-[480/316] w-64 lg:block xl:w-80">
+            <DesktopMascot
+              width={480}
+              height={316}
+              className="h-auto w-full -rotate-3 drop-shadow-[0_16px_28px_rgb(0_0_0/0.4)]"
+            />
+          </div>
+          <h1
+            id="login-hero-title"
+            className="max-w-xl text-2xl leading-[1.15] font-extrabold tracking-tight text-balance sm:text-3xl lg:text-4xl lg:leading-[1.12] xl:text-[2.75rem]"
+          >
             Constância em grupo para estudos de{" "}
             <span className="text-accent-bright">programação</span>.
           </h1>
-          <p className="max-w-lg text-base leading-relaxed text-slate-300">
+          <p className="max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
             Compita com amigos ou com a turma no{" "}
             <strong className="font-semibold text-white">Modo Check-in</strong> ou no{" "}
             <strong className="font-semibold text-white">Modo Pontuação</strong>, registre estudos
@@ -152,7 +152,7 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
 
           <ul className="hidden gap-3 text-sm text-slate-300 sm:grid">
             <li className="flex items-start gap-3">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-gold ring-1 ring-white/10">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-slate-200 ring-1 ring-white/10">
                 <Code2 className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>
@@ -161,7 +161,7 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-emerald-300 ring-1 ring-white/10">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-slate-200 ring-1 ring-white/10">
                 <GitBranch className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>
@@ -170,7 +170,7 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-grape-soft ring-1 ring-white/10">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-slate-200 ring-1 ring-white/10">
                 <BookMarked className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>
@@ -181,7 +181,7 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
           </ul>
         </div>
 
-        <p className="mt-8 hidden font-mono text-xs text-slate-500 lg:block">BrainRats · est. 2026</p>
+        <p className="mt-8 hidden font-mono text-xs text-slate-300 lg:block">BrainRats · est. 2026</p>
       </section>
 
       <main className="flex items-start justify-center px-5 py-8 sm:px-8 lg:items-center lg:py-12">
@@ -200,7 +200,7 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
             </p>
 
             {sessionNotice && (
-              <Notice tone="rest" className="mt-4">
+              <Notice tone="info" className="mt-4">
                 {sessionNotice}
               </Notice>
             )}
@@ -215,7 +215,7 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
             <div
               role="tablist"
               aria-label="Modo de acesso"
-              className="segmented mt-5 grid-cols-2 bg-well ring-1 ring-lane-soft"
+              className="segmented well mt-5 grid-cols-2"
             >
               {(
                 [
@@ -227,15 +227,40 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
                   key={opt.id}
                   type="button"
                   role="tab"
+                  id={`auth-tab-${opt.id}`}
+                  tabIndex={mode === opt.id ? 0 : -1}
+                  aria-controls="auth-tabpanel"
                   aria-selected={mode === opt.id}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key !== "ArrowLeft" &&
+                      e.key !== "ArrowRight" &&
+                      e.key !== "Home" &&
+                      e.key !== "End"
+                    ) {
+                      return;
+                    }
+                    e.preventDefault();
+                    const nextMode =
+                      e.key === "Home"
+                        ? "login"
+                        : e.key === "End"
+                          ? "register"
+                          : mode === "login"
+                            ? "register"
+                            : "login";
+                    setMode(nextMode);
+                    setError(null);
+                    document.getElementById(`auth-tab-${nextMode}`)?.focus();
+                  }}
                   onClick={() => {
                     setMode(opt.id);
                     setError(null);
                   }}
                   className={`segmented-item ${
                     mode === opt.id
-                      ? "bg-card text-ink-strong shadow-card ring-1 ring-lane"
-                      : "text-ink-2 hover:text-ink-strong"
+                      ? "bg-ink-strong text-canvas shadow-card"
+                      : "text-ink-2 hover:bg-hover hover:text-ink-strong"
                   }`}
                 >
                   {opt.label}
@@ -243,7 +268,13 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
               ))}
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3.5">
+            <form
+              id="auth-tabpanel"
+              role="tabpanel"
+              aria-labelledby={`auth-tab-${mode}`}
+              onSubmit={handleSubmit}
+              className="mt-4 flex flex-col gap-3.5"
+            >
               <label className="field-label">
                 Username *
                 <input
@@ -252,6 +283,8 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Ex.: dev_silva"
                   autoComplete="username"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "login-form-error" : undefined}
                   className="field"
                   required
                 />
@@ -269,14 +302,16 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
                     placeholder={mode === "register" ? "Mínimo 6 caracteres" : "Sua senha"}
                     autoComplete={mode === "register" ? "new-password" : "current-password"}
                     minLength={mode === "register" ? 6 : 1}
-                    className="field pr-11"
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? "login-form-error" : undefined}
+                    className="field pr-12 sm:pr-11"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    className="absolute right-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-lane-soft hover:text-ink-strong"
+                    className="absolute right-1 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-lane-soft hover:text-ink-strong sm:right-1.5 sm:h-9 sm:w-9"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -344,8 +379,10 @@ export function LoginView({ sessionNotice, onSuccess }: LoginViewProps) {
                 </div>
               )}
 
+              <p className="text-[11px] text-ink-muted">* campo obrigatório</p>
+
               {error && (
-                <Notice tone="error" onDismiss={() => setError(null)}>
+                <Notice id="login-form-error" tone="error" onDismiss={() => setError(null)}>
                   {error}
                 </Notice>
               )}

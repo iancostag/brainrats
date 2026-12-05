@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, ExternalLink } from "lucide-react";
-import { useId, useState } from "react";
+import { memo, useId, useState } from "react";
 
 import { CheckinCard, CheckinHeader } from "@/components/checkin-card";
 import type { CheckIn, ScoringMode } from "@/lib/api";
@@ -14,7 +14,7 @@ interface AutoSyncGroupCardProps {
   isChallengeAdmin: boolean;
   isMember: boolean;
   scoringMode: ScoringMode;
-  onUpdated: (updated: CheckIn) => void;
+  onUpdated: (updated: CheckIn, opts?: { affectsScore?: boolean }) => void;
   onDeleted?: (checkinId: string) => void;
   onOpenProfile?: (username: string) => void;
 }
@@ -22,7 +22,7 @@ interface AutoSyncGroupCardProps {
 /** Quantos itens do lote aparecem na prévia recolhida. */
 const PREVIEW_LIMIT = 5;
 
-export function AutoSyncGroupCard({
+export const AutoSyncGroupCard = memo(function AutoSyncGroupCard({
   items,
   currentUserId,
   isChallengeAdmin,
@@ -84,7 +84,7 @@ export function AutoSyncGroupCard({
         {!expanded ? (
           <ul
             id={listId}
-            className="divide-y divide-lane-soft overflow-hidden rounded-xl bg-well ring-1 ring-lane-soft"
+            className="well divide-y divide-lane-soft overflow-hidden"
           >
             {preview.map((item) => {
               const safeUrl = safeExternalUrl(item.evidence_url);
@@ -109,7 +109,7 @@ export function AutoSyncGroupCard({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Abrir link de ${item.title}`}
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-link transition-colors hover:bg-lane-soft"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-link transition-colors hover:bg-lane-soft sm:h-8 sm:w-8"
                       >
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
@@ -143,7 +143,7 @@ export function AutoSyncGroupCard({
         ) : (
           <div
             id={listId}
-            className="animate-reveal divide-y divide-lane-soft overflow-hidden rounded-xl ring-1 ring-lane"
+            className="well animate-reveal divide-y divide-lane-soft [&>article:first-child]:rounded-t-xl [&>article:last-child]:rounded-b-xl"
           >
             {items.map((item) => (
               <CheckinCard
@@ -153,6 +153,7 @@ export function AutoSyncGroupCard({
                 isChallengeAdmin={isChallengeAdmin}
                 isMember={isMember}
                 scoringMode={scoringMode}
+                headingLevel="h4"
                 onUpdated={onUpdated}
                 onDeleted={onDeleted}
               />
@@ -162,4 +163,4 @@ export function AutoSyncGroupCard({
       </div>
     </article>
   );
-}
+});

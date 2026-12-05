@@ -28,7 +28,7 @@ export function safeImageUrl(raw: string | null | undefined): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   if (BADGE_AVATAR_RE.test(trimmed)) {
-    return trimmed;
+    return trimmed.replace(/\.jpg$/i, ".webp");
   }
   if (LOCAL_UPLOAD_RE.test(trimmed)) {
     const apiBase = getApiBaseUrl();

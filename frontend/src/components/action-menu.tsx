@@ -79,7 +79,7 @@ export function ActionMenu({
         onClick={() => setOpen((prev) => !prev)}
         className={
           triggerClassName ??
-          "inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-well hover:text-ink-strong"
+          "inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-hover hover:text-ink-strong sm:h-10 sm:w-10"
         }
       >
         {trigger ?? <MoreHorizontal className="h-4 w-4" aria-hidden="true" />}
@@ -90,7 +90,7 @@ export function ActionMenu({
           id={menuId}
           role="menu"
           aria-label={label}
-          className="animate-reveal absolute top-full right-0 z-40 mt-1.5 flex min-w-48 flex-col rounded-xl border border-lane bg-card p-1 shadow-raised"
+          className="animate-reveal absolute top-full right-0 z-40 mt-1.5 flex min-w-52 flex-col rounded-xl border border-lane-strong bg-card p-1 shadow-raised"
         >
           {header}
           {items.map((item) => {
@@ -105,10 +105,10 @@ export function ActionMenu({
                   setOpen(false);
                   item.onSelect();
                 }}
-                className={`flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-sm font-medium transition-colors disabled:opacity-50 ${
+                className={`flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm font-medium transition-colors disabled:opacity-50 sm:min-h-10 ${
                   item.tone === "danger"
                     ? "text-red-900 hover:bg-red-50"
-                    : "text-ink-3 hover:bg-well hover:text-ink-strong"
+                    : "text-ink-3 hover:bg-hover hover:text-ink-strong"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

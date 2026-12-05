@@ -25,7 +25,7 @@ export function CategoryIcon({
     round ? "rounded-full" : size === "md" ? "rounded-lg" : "rounded-md"
   }`;
   const icon = size === "md" ? "h-4 w-4" : "h-3 w-3";
-  const tileStyle = checked ? "bg-ink-strong text-canvas" : `${meta.tileClass} border border-current/15`;
+  const tileStyle = checked ? "bg-canvas/15 text-canvas" : meta.tileClass;
   return (
     <span
       aria-hidden="true"
@@ -77,7 +77,7 @@ export function CategoryFilter({
     <div
       role="group"
       aria-label={label}
-      className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap sm:overflow-visible"
+      className="no-scrollbar scroll-fade-x sm:no-scroll-fade -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 pr-5 sm:flex-wrap sm:overflow-visible sm:pr-1"
     >
       <button
         type="button"
@@ -85,7 +85,7 @@ export function CategoryFilter({
         onClick={() => onChange("all")}
         className={`${base} px-3.5 ${
           value === "all"
-            ? "border-action bg-action text-white"
+            ? "border-ink-strong bg-ink-strong text-canvas"
             : "border-lane bg-card text-ink-2 hover:border-lane-strong hover:text-ink-strong"
         }`}
       >
@@ -103,7 +103,7 @@ export function CategoryFilter({
             aria-pressed={active}
             onClick={() => onChange(slug)}
             className={`${base} py-0.5 pr-3 pl-0.5 ${
-              active ? meta.chipActiveClass : `${meta.chipClass} hover:border-lane-strong`
+              active ? meta.chipActiveClass : `${meta.chipClass} hover:border-lane-strong hover:text-ink-strong`
             }`}
           >
             <CategoryIcon slug={slug} size="md" round checked={active} />
