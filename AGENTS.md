@@ -9,7 +9,7 @@ Guia operacional para agentes de código trabalhando neste repositório.
 - `backend/` — API REST em **FastAPI** + **SQLAlchemy async** + **Pydantic v2** + worker **ARQ** (SQLite `backend/brainrats.db` por padrão em dev; PostgreSQL + Redis em Docker/produção).
 - `frontend/` — **Next.js 15** (App Router) + **React 19** + **TypeScript** + **Tailwind CSS v4** + **TanStack Query** + **PWA** (`public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`).
 - `docs/` — Requisitos (`docs/requisitos-mvp.md`) e arquitetura/DER (`docs/arquitetura-e-dados.md`).
-- `PRODUCT.md` e `DESIGN.md` — Contexto de produto e sistema visual (*Placar de Pista & Treino*).
+- `PRODUCT.md` e `DESIGN.md` — Contexto de produto e sistema visual (*Placar de Acompanhamento & Treino*).
 
 ---
 
